@@ -1,0 +1,1936 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tombala Çekiliş Oyunu</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --cell-bg: #ebedf0;
+      --cell-border: #dcdfe4;
+      --cell-text: #b0b6bf;
+      --drawn-bg: #1e2229;
+      --drawn-text: #ffffff;
+      --text-main: #181b20;
+      --text-muted: #646d7a;
+      --accent-red: #e61919;
+      --accent-red-dark: #b80f0f;
+      --btn-bg: #23272f;
+      --btn-text: #ffffff;
+      --modal-bg: rgba(15, 18, 24, 0.72);
+      --shadow-soft: 0 10px 30px rgba(0, 0, 0, 0.08);
+    }
+
+    body.dark-theme {
+      --bg: #111318;
+      --surface: #191c24;
+      --cell-bg: #1f2430;
+      --cell-border: #2b3140;
+      --cell-text: #4d5669;
+      --drawn-bg: #f59e0b;
+      --drawn-text: #111318;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent-red: #ef2323;
+      --accent-red-dark: #b91c1c;
+      --btn-bg: #f1f5f9;
+      --btn-text: #111318;
+      --modal-bg: rgba(0, 0, 0, 0.82);
+      --shadow-soft: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    /* Heartbeat Red Edge Pulse (Son 15 ve Son 10 taş) */
+    #tensionOverlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      opacity: 0;
+      box-shadow: inset 0 0 95px 28px rgba(230, 25, 25, 0.65);
+      transition: opacity 0.3s ease;
+    }
+
+    #tensionOverlay.active {
+      animation: heartbeatGlow 0.9s infinite ease-in-out;
+    }
+
+    #tensionOverlay.intense {
+      animation: heartbeatGlow 0.55s infinite ease-in-out;
+      box-shadow: inset 0 0 130px 42px rgba(230, 25, 25, 0.85);
+    }
+
+    @keyframes heartbeatGlow {
+      0%, 100% { opacity: 0.22; }
+      22% { opacity: 0.95; }
+      45% { opacity: 0.35; }
+      65% { opacity: 0.85; }
+    }
+
+    /* Main Layout */
+    .app-container {
+      display: grid;
+      grid-template-columns: 1fr 270px;
+      gap: 20px;
+      width: 100vw;
+      height: 100vh;
+      padding: 20px 26px;
+      position: relative;
+    }
+
+    /* Left 1-90 Board */
+    .board-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+    }
+
+    .number-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      grid-template-rows: repeat(9, 1fr);
+      gap: clamp(6px, 1vw, 12px);
+      width: 100%;
+      height: 100%;
+      max-height: calc(100vh - 40px);
+    }
+
+    .num-cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--cell-bg);
+      border: 1.5px solid var(--cell-border);
+      border-radius: 10px;
+      font-size: clamp(1.2rem, 2.3vw, 2.35rem);
+      font-weight: 700;
+      color: var(--cell-text);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease, color 0.2s ease;
+    }
+
+    .num-cell.drawn {
+      background: var(--drawn-bg);
+      border-color: var(--drawn-bg);
+      color: var(--drawn-text);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+    }
+
+    .num-cell.just-drawn {
+      animation: cellPop 0.55s ease;
+    }
+
+    @keyframes cellPop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.16); background: var(--accent-red); color: #fff; border-color: var(--accent-red); }
+      100% { transform: scale(1); }
+    }
+
+    /* Right Control Sidebar */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      height: 100%;
+      padding: 4px 0;
+    }
+
+    .top-controls {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .draw-btn {
+      width: 100%;
+      padding: 16px 20px;
+      border: none;
+      border-radius: 14px;
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      cursor: pointer;
+      box-shadow: var(--shadow-soft);
+      transition: transform 0.12s ease, opacity 0.2s ease;
+    }
+
+    .draw-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+
+    .draw-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .draw-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .icon-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      width: 100%;
+    }
+
+    .icon-btn {
+      height: 44px;
+      border-radius: 11px;
+      border: 1.5px solid var(--cell-border);
+      background: var(--surface);
+      color: var(--text-main);
+      font-size: 1.15rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+      position: relative;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--text-muted);
+      transform: translateY(-1px);
+    }
+
+    .icon-btn.muted {
+      background: #fee2e2;
+      border-color: #ef4444;
+      color: #b91c1c;
+    }
+
+    /* Cards & Check Button */
+    .cards-action-btn {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--cell-border);
+      background: var(--surface);
+      color: var(--text-main);
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.15s ease;
+    }
+
+    .cards-action-btn:hover {
+      border-color: var(--accent-red);
+    }
+
+    .badge-count {
+      background: var(--accent-red);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    /* Counters & Stage */
+    .stats-box {
+      width: 100%;
+      background: var(--surface);
+      border: 1.5px solid var(--cell-border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .stats-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .stats-row span:first-child {
+      color: var(--text-muted);
+    }
+
+    .stage-pill {
+      text-align: center;
+      font-size: 0.85rem;
+      font-weight: 800;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--cell-bg);
+      color: var(--text-main);
+      letter-spacing: 0.4px;
+    }
+
+    .stage-pill.tension {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    /* Last 3 Drawn Stones (Crisp, Large, Zero Blur) */
+    .recent-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .recent-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+    }
+
+    .recent-stones {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      min-height: 265px;
+      justify-content: flex-start;
+    }
+
+    .mini-stone {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%, #ff3b3b, var(--accent-red) 62%, var(--accent-red-dark) 100%);
+      border: 3px solid #b30000;
+      box-shadow: 0 6px 16px rgba(230, 25, 25, 0.32), inset 0 0 0 4px rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      font-size: 2.25rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 1;
+      transform: translateZ(0);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mini-stone.latest {
+      width: 88px;
+      height: 88px;
+      font-size: 2.5rem;
+      box-shadow: 0 8px 22px rgba(230, 25, 25, 0.45), inset 0 0 0 4px rgba(255, 255, 255, 0.22);
+    }
+
+    /* Quick Celebration Bar */
+    .quick-celebrate {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      width: 100%;
+    }
+
+    .cel-btn {
+      padding: 8px 4px;
+      border-radius: 9px;
+      border: 1.5px solid var(--cell-border);
+      background: var(--surface);
+      color: var(--text-main);
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .cel-btn:hover {
+      background: var(--accent-red);
+      color: #fff;
+      border-color: var(--accent-red);
+    }
+
+    /* Big Center Stone Overlay */
+    #stoneOverlay {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 60;
+      pointer-events: none;
+    }
+
+    #stoneOverlay.visible {
+      display: flex;
+    }
+
+    .big-stone {
+      width: min(56vh, 470px);
+      height: min(56vh, 470px);
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 25%, #ff3333, #e60000 60%, #a80000 100%);
+      border: 8px solid #990000;
+      box-shadow:
+        0 28px 70px rgba(0, 0, 0, 0.42),
+        inset 0 0 0 14px rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-size: clamp(7.5rem, 23vh, 14rem);
+      font-weight: 900;
+      letter-spacing: -4px;
+      transform: scale(0.85);
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .big-stone.rolling {
+      transform: scale(0.95);
+    }
+
+    .big-stone.landed {
+      transform: scale(1.04);
+    }
+
+    /* Host Subtitle Banner */
+    #subtitleBanner {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(17, 20, 27, 0.92);
+      color: #ffffff;
+      padding: 14px 28px;
+      border-radius: 999px;
+      font-size: clamp(1.05rem, 1.7vw, 1.45rem);
+      font-weight: 700;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      z-index: 85;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      max-width: 84vw;
+      text-align: center;
+    }
+
+    #subtitleBanner.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Celebration Overlay & Confetti */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 95;
+    }
+
+    #celebrationOverlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 12, 18, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 90;
+      cursor: pointer;
+    }
+
+    #celebrationOverlay.visible {
+      display: flex;
+    }
+
+    .celebration-card {
+      background: linear-gradient(135deg, #e61919, #990000);
+      color: #fff;
+      padding: 40px 56px;
+      border-radius: 28px;
+      text-align: center;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+      border: 4px solid #ffd700;
+      animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      max-width: 90vw;
+    }
+
+    .celebration-title {
+      font-size: clamp(2.4rem, 5vw, 4.2rem);
+      font-weight: 900;
+      letter-spacing: 2px;
+      margin-bottom: 10px;
+      text-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+
+    .celebration-sub {
+      font-size: clamp(1.1rem, 2vw, 1.6rem);
+      font-weight: 600;
+      opacity: 0.95;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.7); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--modal-bg);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--surface);
+      color: var(--text-main);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 820px;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+      border: 1.5px solid var(--cell-border);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 18px 24px;
+      border-bottom: 1.5px solid var(--cell-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h2 {
+      font-size: 1.3rem;
+      font-weight: 800;
+    }
+
+    .close-modal {
+      background: var(--cell-bg);
+      border: none;
+      color: var(--text-main);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 1.15rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .modal-tabs {
+      display: flex;
+      gap: 8px;
+      padding: 12px 24px 0;
+      border-bottom: 1.5px solid var(--cell-border);
+    }
+
+    .tab-btn {
+      padding: 10px 16px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+    }
+
+    .tab-btn.active {
+      color: var(--accent-red);
+      border-bottom-color: var(--accent-red);
+    }
+
+    .modal-body {
+      padding: 20px 24px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Cards Selection Grid */
+    .cards-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .small-btn {
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: 1.5px solid var(--cell-border);
+      background: var(--cell-bg);
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .small-btn.primary {
+      background: var(--accent-red);
+      border-color: var(--accent-red);
+      color: #fff;
+    }
+
+    .card-selector-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 10px;
+    }
+
+    .card-chip {
+      border: 2px solid var(--cell-border);
+      border-radius: 12px;
+      padding: 10px;
+      background: var(--bg);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .card-chip.selected {
+      border-color: var(--accent-red);
+      background: rgba(230, 25, 25, 0.08);
+    }
+
+    .card-chip-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 800;
+      font-size: 1rem;
+    }
+
+    .color-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1px solid rgba(0,0,0,0.25);
+    }
+
+    .card-player-input {
+      width: 100%;
+      padding: 5px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--cell-border);
+      background: var(--surface);
+      color: var(--text-main);
+      font-size: 0.8rem;
+    }
+
+    /* Physical Tombala Card Preview (3x9) */
+    .verify-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .verify-select {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--cell-border);
+      background: var(--surface);
+      color: var(--text-main);
+      font-size: 1rem;
+      font-weight: 700;
+      min-width: 220px;
+    }
+
+    .physical-card-frame {
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      display: flex;
+      align-items: stretch;
+      gap: 10px;
+      border: 3px solid rgba(0,0,0,0.18);
+    }
+
+    .physical-card-id {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      font-weight: 900;
+      color: #ffeb3b;
+      text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
+      padding: 0 4px;
+    }
+
+    .physical-card-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      grid-template-rows: repeat(3, 56px);
+      gap: 3px;
+      background: rgba(0,0,0,0.25);
+      border: 2px solid rgba(0,0,0,0.25);
+    }
+
+    .p-cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      font-weight: 900;
+      border-radius: 3px;
+      position: relative;
+    }
+
+    .p-cell.filled {
+      background: #ffffff;
+      color: #111827;
+    }
+
+    .p-cell.hit {
+      background: #dcfce7;
+      color: #14532d;
+      box-shadow: inset 0 0 0 3px #16a34a;
+    }
+
+    .p-cell.hit::after {
+      content: "";
+      position: absolute;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(230, 25, 25, 0.28);
+      border: 2.5px solid #e61919;
+    }
+
+    .p-cell.row-complete {
+      background: #bbf7d0;
+    }
+
+    .verify-result-box {
+      padding: 16px 20px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .verify-result-box.valid {
+      background: #dcfce7;
+      border: 2px solid #16a34a;
+      color: #14532d;
+    }
+
+    .verify-result-box.invalid {
+      background: #fee2e2;
+      border: 2px solid #dc2626;
+      color: #7f1d1d;
+    }
+
+    /* Settings Form */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group label {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .form-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    select, input[type="text"], input[type="password"], textarea {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--cell-border);
+      background: var(--bg);
+      color: var(--text-main);
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+
+    textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid var(--cell-border);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div id="tensionOverlay"></div>
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- Center Big Stone -->
+  <div id="stoneOverlay">
+    <div id="bigStone" class="big-stone">40</div>
+  </div>
+
+  <!-- Host Subtitle -->
+  <div id="subtitleBanner"></div>
+
+  <!-- Celebration Overlay -->
+  <div id="celebrationOverlay" onclick="hideCelebration()">
+    <div class="celebration-card">
+      <div id="celTitle" class="celebration-title">1. ÇİNKO!</div>
+      <div id="celSub" class="celebration-sub">Tebrikler! Sırada 2. Çinko var!</div>
+    </div>
+  </div>
+
+  <div class="app-container">
+    <!-- Left 1-90 Board -->
+    <div class="board-wrapper">
+      <div id="numberGrid" class="number-grid"></div>
+    </div>
+
+    <!-- Right Controls -->
+    <div class="sidebar">
+      <div class="top-controls">
+        <button id="drawBtn" class="draw-btn" onclick="triggerDraw()">ÇEK</button>
+
+        <div class="icon-row">
+          <button class="icon-btn" title="Yeni Oyun / Sıfırla" onclick="confirmReset()">↻</button>
+          <button id="voiceToggleBtn" class="icon-btn" title="Sunucu Sesini Aç/Kapat (M)" onclick="toggleHostVoice()">🎙️</button>
+          <button class="icon-btn" title="Tam Ekran (F)" onclick="toggleFullscreen()">⛶</button>
+          <button class="icon-btn" title="Ayarlar" onclick="openSettingsModal()">⚙️</button>
+        </div>
+
+        <button class="cards-action-btn" onclick="openCardsModal('verify')">
+          <span>🃏 Kartlar & Kontrol</span>
+          <span id="activeCardsBadge" class="badge-count">0 Aktif</span>
+        </button>
+
+        <div class="stats-box">
+          <div class="stats-row">
+            <span>Çekilen / Kalan</span>
+            <span id="counterText">0 / 90</span>
+          </div>
+          <div id="stageBadge" class="stage-pill">Hedef: 1. Çinko</div>
+        </div>
+      </div>
+
+      <!-- Last 3 Drawn Stones -->
+      <div class="recent-section">
+        <div class="recent-label">Son 3 Çıkan</div>
+        <div id="recentStones" class="recent-stones"></div>
+      </div>
+
+      <!-- Quick Stage Celebration Shortcuts -->
+      <div class="quick-celebrate">
+        <button class="cel-btn" title="Kısayol: 1" onclick="celebrateStage(1)">1. Çinko</button>
+        <button class="cel-btn" title="Kısayol: 2" onclick="celebrateStage(2)">2. Çinko</button>
+        <button class="cel-btn" title="Kısayol: 3 veya T" onclick="celebrateStage(3)">Tombala</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cards & Verification Modal -->
+  <div id="cardsModal" class="modal-backdrop" onclick="backdropClose(event, 'cardsModal')">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>Fiziksel Kartlar & Çinko Kontrolü</h2>
+        <button class="close-modal" onclick="closeModal('cardsModal')">✕</button>
+      </div>
+      <div class="modal-tabs">
+        <button id="tabVerify" class="tab-btn active" onclick="switchCardsTab('verify')">🔍 Kart Kontrol Et</button>
+        <button id="tabSelect" class="tab-btn" onclick="switchCardsTab('select')">✅ Oyundaki Kartları Seç</button>
+      </div>
+      <div class="modal-body">
+        <!-- Tab 1: Verify -->
+        <div id="panelVerify" style="display:flex; flex-direction:column; gap:16px;">
+          <div class="verify-controls">
+            <select id="verifyCardSelect" class="verify-select" onchange="renderCardVerification()"></select>
+            <button class="small-btn" onclick="checkAllActiveCards()">⚡ Tüm Aktif Kartları Tara</button>
+          </div>
+          <div id="cardPreviewArea"></div>
+          <div id="verifyResultArea"></div>
+        </div>
+
+        <!-- Tab 2: Select Active Cards -->
+        <div id="panelSelect" style="display:none; flex-direction:column; gap:14px;">
+          <div class="cards-toolbar">
+            <span style="font-size:0.9rem; color:var(--text-muted); font-weight:600;">Bu elde dağıtılan kartları işaretleyin (3 numaralı kart arşivde yoktur):</span>
+            <div style="display:flex; gap:8px;">
+              <button class="small-btn" onclick="selectAllCards(true)">Tümünü Seç</button>
+              <button class="small-btn" onclick="selectAllCards(false)">Temizle</button>
+            </div>
+          </div>
+          <div id="cardSelectorGrid" class="card-selector-grid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop" onclick="backdropClose(event, 'settingsModal')">
+    <div class="modal-box" style="max-width:640px;">
+      <div class="modal-header">
+        <h2>Oyun ve Sunucu Ayarları</h2>
+        <button class="close-modal" onclick="closeModal('settingsModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Sunucu Ses Karakteri</label>
+          <div class="form-row">
+            <select id="voiceCharacterSelect" style="flex:1;" onchange="saveSettings()">
+              <option value="kerem">Kerem (Erkek - Enerjik & Samimi)</option>
+              <option value="selim">Selim (Erkek - Tok & Klasik)</option>
+              <option value="burak">Burak (Erkek - Heyecanlı Sunucu)</option>
+              <option value="elif">Elif (Kadın - Neşeli & Akıcı)</option>
+              <option value="defne">Defne (Kadın - Sıcak & Doğal)</option>
+              <option value="zeynep">Zeynep (Kadın - Canlı & Dinamik)</option>
+            </select>
+            <button class="small-btn primary" onclick="testHostVoice()">🔊 Sesi Test Et</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Ara Konuşma Sıklığı</label>
+          <select id="chatterFreqSelect" onchange="saveSettings()">
+            <option value="normal">Dengeli (Önerilen - Geveze Olmayan)</option>
+            <option value="low">Sadece Özel Sayılar & Önemli Anlar</option>
+            <option value="high">Sık (Her Taşta Canlı Sunum)</option>
+          </select>
+        </div>
+
+        <div class="switch-row">
+          <span>🌙 Koyu Tema (TV / Gece Modu)</span>
+          <input type="checkbox" id="darkThemeToggle" onchange="toggleDarkTheme(this.checked)" />
+        </div>
+
+        <div class="switch-row">
+          <span>💬 Sunucu Konuşmalarını Altyazı Göster</span>
+          <input type="checkbox" id="subtitleToggle" checked onchange="saveSettings()" />
+        </div>
+
+        <div class="switch-row">
+          <span>🕵️ Aktif Kartlarda Kaçırılan Çinko/Tombala Uyarısı</span>
+          <input type="checkbox" id="missedHintToggle" checked onchange="saveSettings()" />
+        </div>
+
+        <div class="form-group">
+          <label>Özel Numara Replikleri (Her satıra: Sayı=Replik)</label>
+          <textarea id="specialNumbersInput" onchange="saveSettings()"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Embedded fallback data (so it works offline on file:// AND loads ./data/*.json on GitHub/Vercel)
+    const FALLBACK_KARTLAR = {"meta": {"aciklama": "Fiziksel tombala kart arşivi (3 numaralı kart hariç 1-20 arası 19 kart)", "toplam_kart": 19, "eksik_kartlar": [3]}, "kartlar": [{"id": 1, "renkAdi": "Koyu Yeşil", "renkKodu": "#2e6f24", "satirlar": [[6, 11, 35, 50, 72], [15, 27, 44, 63, 82], [8, 28, 37, 59, 77]]}, {"id": 2, "renkAdi": "Mor", "renkKodu": "#882d98", "satirlar": [[9, 12, 34, 54, 73], [19, 24, 44, 66, 84], [7, 26, 35, 59, 70]]}, {"id": 4, "renkAdi": "Koyu Pembe", "renkKodu": "#c82882", "satirlar": [[3, 12, 30, 53, 73], [16, 21, 41, 61, 87], [9, 24, 35, 57, 70]]}, {"id": 5, "renkAdi": "Hardal", "renkKodu": "#a67c1e", "satirlar": [[2, 23, 43, 60, 74], [12, 32, 53, 79, 80], [5, 20, 49, 69, 84]]}, {"id": 6, "renkAdi": "Açık Pembe", "renkKodu": "#e5a9a9", "satirlar": [[2, 23, 45, 64, 71], [18, 32, 58, 78, 80], [5, 25, 49, 69, 86]]}, {"id": 7, "renkAdi": "Bej", "renkKodu": "#d8be9e", "satirlar": [[2, 13, 36, 58, 74], [19, 22, 47, 67, 89], [8, 27, 38, 52, 79]]}, {"id": 8, "renkAdi": "Bej", "renkKodu": "#d8be9e", "satirlar": [[1, 20, 40, 64, 76], [10, 30, 56, 79, 88], [2, 23, 46, 68, 87]]}, {"id": 9, "renkAdi": "Mavi", "renkKodu": "#1276c3", "satirlar": [[1, 25, 40, 61, 75], [11, 31, 59, 78, 85], [3, 26, 42, 64, 88]]}, {"id": 10, "renkAdi": "Koyu Pembe", "renkKodu": "#c43b8c", "satirlar": [[1, 24, 43, 62, 70], [14, 33, 54, 75, 85], [4, 29, 45, 69, 81]]}, {"id": 11, "renkAdi": "Fıstık Yeşili", "renkKodu": "#a3b818", "satirlar": [[1, 21, 45, 62, 70], [17, 39, 50, 73, 81], [4, 28, 48, 65, 90]]}, {"id": 12, "renkAdi": "Fıstık Yeşili", "renkKodu": "#9cb31c", "satirlar": [[1, 11, 39, 51, 78], [18, 20, 43, 63, 88], [7, 28, 31, 55, 75]]}, {"id": 13, "renkAdi": "Gri", "renkKodu": "#b8bcc0", "satirlar": [[3, 20, 43, 60, 71], [13, 33, 55, 79, 81], [7, 25, 49, 68, 88]]}, {"id": 14, "renkAdi": "Gri", "renkKodu": "#c4c7ca", "satirlar": [[3, 22, 45, 60, 72], [18, 38, 51, 78, 81], [6, 29, 48, 66, 86]]}, {"id": 15, "renkAdi": "Fıstık Yeşili", "renkKodu": "#a8bd24", "satirlar": [[3, 22, 42, 65, 72], [13, 31, 52, 79, 83], [6, 27, 47, 61, 90]]}, {"id": 16, "renkAdi": "Turuncu", "renkKodu": "#d45322", "satirlar": [[7, 26, 46, 63, 72], [15, 34, 56, 76, 89], [5, 22, 48, 62, 86]]}, {"id": 17, "renkAdi": "Mavi", "renkKodu": "#167ec9", "satirlar": [[7, 23, 44, 61, 73], [16, 37, 54, 79, 83], [9, 24, 46, 67, 90]]}, {"id": 18, "renkAdi": "Sarı", "renkKodu": "#e6df15", "satirlar": [[8, 27, 48, 66, 77], [16, 36, 57, 78, 88], [3, 28, 47, 68, 87]]}, {"id": 19, "renkAdi": "Koyu Pembe", "renkKodu": "#c63689", "satirlar": [[8, 10, 36, 50, 71], [15, 26, 40, 60, 83], [2, 21, 39, 56, 74]]}, {"id": 20, "renkAdi": "Lila", "renkKodu": "#9d84bd", "satirlar": [[4, 25, 41, 62, 75], [11, 33, 52, 77, 82], [8, 28, 47, 67, 89]]}]};
+    const FALLBACK_KONUSMALAR = {"ozelNumaralar": {"1": "Bir numara! Açılış geldi, haydi rastgele!", "13": "On üç! Uğurlu mu uğursuz mu göreceğiz!", "34": "Otuz dört! İstanbul geliyor!", "41": "Kırk bir! Kocaeli geliyor! Kırk bir kere maşallah!", "55": "Elli beş! Samsun!", "61": "Altmış bir! Trabzon geliyor!", "66": "Altmış altı! Baş aşağı doksan dokuz!", "81": "Seksen bir! Düzce!", "90": "Doksan! Torbanın dibi, son durak!"}, "girisCumleleri": ["Geliyor... Hazır mısınız?", "Bakalım torbadan ne çıkacak?", "Dikkatler kartlarda, geliyor!", "Elini torbaya daldırdık, işte numara!"], "asamaKonusmalari": {"0": ["Henüz birinci çinko sesi yok, kartlara iyi bakın!", "Taşlar akıyor, ilk çinko kimden gelecek bakalım?", "Gözler satırlarda, birinci çinko yakındır!"], "1": ["Birinci çinko tamam! Şimdi sıra ikinci çinkoda!", "İkinci çinko yok mu, numara mı kaçırdınız yoksa?", "Gözler ikinci çinkoda, iki satırı kim tamamlayacak?"], "2": ["İkinci çinko da gitti! Artık büyük ödül tombala zamanı!", "Tek taş bekleyenler nefesini tuttu, tombala kimde?", "Heyecan dorukta, her an biri tombala diye bağırabilir!"]}, "sonTasKonusmalari": {"son15": "Son on beş taşa girdik! Kalpler hızlanıyor, dikkatler zirvede!", "son10": "Artık son on taş! Her numara kaderi değiştirebilir!"}, "kutlamalar": {"cinko1": "Tebrikler! Birinci çinko geldi! Şimdi gözler ikinci çinkoda!", "cinko2": "Harika! İkinci çinko da tamam! Artık büyük heyecan, sıra tombalada!", "tombala": "Ve TOMBALA! Muhteşem bir oyun oldu, kazananı gönülden tebrik ediyoruz!"}, "kacirilanUyari": "Sanki aktif kartlardan birinde bir şeyler tamamlandı, kartlara bir daha iyi bakın!"};
+
+    let KARTLAR_DB = FALLBACK_KARTLAR.kartlar;
+    let KONUSMALAR_DB = FALLBACK_KONUSMALAR;
+
+    // Game State
+    let drawnNumbers = [];
+    let isDrawing = false;
+    let gameStage = 0; // 0: 1. Çinko bekleniyor, 1: 2. Çinko bekleniyor, 2: Tombala bekleniyor, 3: Bitti
+    let activeCardIds = new Set();
+    let cardPlayers = {};
+    let missedAlertCooldown = 0;
+
+    // Settings State
+    let settings = {
+      hostVoiceEnabled: true,
+      character: 'kerem',
+      chatterFreq: 'normal',
+      darkTheme: false,
+      showSubtitles: true,
+      missedHint: true,
+      specialNumbers: { ...FALLBACK_KONUSMALAR.ozelNumaralar }
+    };
+
+    const CHARACTER_PROFILES = {
+      kerem:  { pitch: 1.02, rate: 1.04, gender: 'male',   geminiVoice: 'Puck' },
+      selim:  { pitch: 0.86, rate: 0.96, gender: 'male',   geminiVoice: 'Charon' },
+      burak:  { pitch: 1.12, rate: 1.10, gender: 'male',   geminiVoice: 'Fenrir' },
+      elif:   { pitch: 1.18, rate: 1.05, gender: 'female', geminiVoice: 'Aoede' },
+      defne:  { pitch: 1.08, rate: 0.98, gender: 'female', geminiVoice: 'Kore' },
+      zeynep: { pitch: 1.24, rate: 1.08, gender: 'female', geminiVoice: 'Leda' }
+    };
+
+    // Web Audio API Synthesizer (Stone Ticks, Heartbeat, Chimes)
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playStoneTick(pitchMultiplier = 1) {
+      try {
+        const ctx = getAudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(520 * pitchMultiplier, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(140, ctx.currentTime + 0.045);
+
+        gain.gain.setValueAtTime(0.22, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.045);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.05);
+      } catch (e) {}
+    }
+
+    function playHeartbeat(intense = false) {
+      try {
+        const ctx = getAudioCtx();
+        const now = ctx.currentTime;
+        [0, 0.16].forEach((offset, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          const baseFreq = idx === 0 ? 68 : 54;
+          osc.frequency.setValueAtTime(baseFreq, now + offset);
+          osc.frequency.exponentialRampToValueAtTime(28, now + offset + 0.13);
+
+          const vol = intense ? 0.55 : 0.38;
+          gain.gain.setValueAtTime(vol, now + offset);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.14);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + offset);
+          osc.stop(now + offset + 0.15);
+        });
+      } catch (e) {}
+    }
+
+    function playLandingChime() {
+      try {
+        const ctx = getAudioCtx();
+        const notes = [523.25, 659.25];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.07);
+          gain.gain.setValueAtTime(0.18, ctx.currentTime + i * 0.07);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.07 + 0.32);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.07);
+          osc.stop(ctx.currentTime + i * 0.07 + 0.35);
+        });
+      } catch (e) {}
+    }
+
+    function playCelebrationFanfare() {
+      try {
+        const ctx = getAudioCtx();
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.11);
+          gain.gain.setValueAtTime(0.25, ctx.currentTime + i * 0.11);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.11 + 0.55);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.11);
+          osc.stop(ctx.currentTime + i * 0.11 + 0.6);
+        });
+      } catch (e) {}
+    }
+
+    // Turkish Number Pronunciation
+    const ONES = ['', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz'];
+    const TENS = ['', 'on', 'yirmi', 'otuz', 'kırk', 'elli', 'altmış', 'yetmiş', 'seksen', 'doksan'];
+    function numberToTurkish(n) {
+      if (n < 10) return ONES[n];
+      const t = Math.floor(n / 10);
+      const o = n % 10;
+      return (TENS[t] + ' ' + ONES[o]).trim();
+    }
+
+    // Host Speech Engine (Optional Vercel /api/tts + Crisp Turkish Web Speech Fallback)
+    let subtitleTimer = null;
+    function showSubtitle(text) {
+      if (!settings.showSubtitles || !text) return;
+      const el = document.getElementById('subtitleBanner');
+      el.textContent = text;
+      el.classList.add('visible');
+      clearTimeout(subtitleTimer);
+      subtitleTimer = setTimeout(() => el.classList.remove('visible'), 4200);
+    }
+
+    async function speakHost(text) {
+      if (!text) return;
+      showSubtitle(text);
+      if (!settings.hostVoiceEnabled) return;
+
+      const profile = CHARACTER_PROFILES[settings.character] || CHARACTER_PROFILES.kerem;
+
+      // Try /api/tts when hosted on Vercel with GEMINI_API_KEY
+      if (window.location.protocol.startsWith('http')) {
+        try {
+          const res = await fetch('/api/tts', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text, voiceName: profile.geminiVoice })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (data.audioBase64) {
+              playPcmOrAudioBase64(data.audioBase64, data.mimeType);
+              return;
+            }
+          }
+        } catch (e) {
+          // Silently fall back to Web Speech API
+        }
+      }
+
+      // Natural Web Speech Fallback
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'tr-TR';
+        utter.pitch = profile.pitch;
+        utter.rate = profile.rate;
+
+        const voices = window.speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().includes('tr'));
+        if (voices.length > 0) {
+          const preferred = voices.find(v =>
+            profile.gender === 'female'
+              ? /yelda|emel|filiz|seda|female|kadın/i.test(v.name)
+              : /tolga|mehmet|cem|male|erkek/i.test(v.name)
+          );
+          utter.voice = preferred || voices[0];
+        }
+        window.speechSynthesis.speak(utter);
+      }
+    }
+
+    function playPcmOrAudioBase64(base64, mimeType) {
+      const binary = atob(base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+
+      if (mimeType && mimeType.includes('pcm')) {
+        const ctx = getAudioCtx();
+        const int16 = new Int16Array(bytes.buffer);
+        const float32 = new Float32Array(int16.length);
+        for (let i = 0; i < int16.length; i++) float32[i] = int16[i] / 32768;
+        const buffer = ctx.createBuffer(1, float32.length, 24000);
+        buffer.getChannelData(0).set(float32);
+        const src = ctx.createBufferSource();
+        src.buffer = buffer;
+        src.connect(ctx.destination);
+        src.start();
+      } else {
+        const blob = new Blob([bytes], { type: mimeType || 'audio/mp3' });
+        const url = URL.createObjectURL(blob);
+        const audio = new Audio(url);
+        audio.play();
+      }
+    }
+
+    // Cryptographic Random Helper
+    function cryptoRandInt(max) {
+      const arr = new Uint32Array(1);
+      window.crypto.getRandomValues(arr);
+      return arr[0] % max;
+    }
+
+    function pickRandom(arr) {
+      if (!arr || arr.length === 0) return '';
+      return arr[cryptoRandInt(arr.length)];
+    }
+
+    // Initialize Board & Load External JSON if available
+    async function initApp() {
+      loadSavedState();
+      buildGrid();
+      updateUI();
+
+      try {
+        const [kRes, cRes] = await Promise.all([
+          fetch('./data/kartlar.json'),
+          fetch('./data/konusmalar.json')
+        ]);
+        if (kRes.ok) {
+          const kJson = await kRes.json();
+          if (kJson.kartlar) KARTLAR_DB = kJson.kartlar;
+        }
+        if (cRes.ok) {
+          const cJson = await cRes.json();
+          KONUSMALAR_DB = cJson;
+          if (!localStorage.getItem('tombala_settings_v2')) {
+            settings.specialNumbers = { ...cJson.ozelNumaralar };
+          }
+        }
+      } catch (e) {
+        // Offline file:// mode uses embedded fallback data seamlessly
+      }
+
+      syncSettingsForm();
+      renderCardSelector();
+      populateVerifySelect();
+    }
+
+    function buildGrid() {
+      const grid = document.getElementById('numberGrid');
+      grid.innerHTML = '';
+      for (let i = 1; i <= 90; i++) {
+        const cell = document.createElement('div');
+        cell.className = 'num-cell' + (drawnNumbers.includes(i) ? ' drawn' : '');
+        cell.id = 'cell-' + i;
+        cell.textContent = i;
+        grid.appendChild(cell);
+      }
+    }
+
+    function getRemainingNumbers() {
+      const drawnSet = new Set(drawnNumbers);
+      const rem = [];
+      for (let i = 1; i <= 90; i++) {
+        if (!drawnSet.has(i)) rem.push(i);
+      }
+      return rem;
+    }
+
+    // Main Draw Animation (2s normal, 3s last 15 with heartbeat, 5s last 10 with 4 twist combos)
+    function triggerDraw() {
+      if (isDrawing) return;
+      hideCelebration();
+
+      const remaining = getRemainingNumbers();
+      if (remaining.length === 0) {
+        speakHost('Torbada taş kalmadı, oyun tamamlandı!');
+        return;
+      }
+
+      isDrawing = true;
+      document.getElementById('drawBtn').disabled = true;
+
+      const targetNumber = remaining[cryptoRandInt(remaining.length)];
+      const remCount = remaining.length;
+
+      // Determine tension level & duration
+      let totalDuration = 2000;
+      let tensionLevel = 0; // 0: normal, 1: last 15 (3s), 2: last 10 (5s)
+      if (remCount <= 10) {
+        totalDuration = 5000;
+        tensionLevel = 2;
+      } else if (remCount <= 15) {
+        totalDuration = 3000;
+        tensionLevel = 1;
+      }
+
+      const overlay = document.getElementById('stoneOverlay');
+      const stoneEl = document.getElementById('bigStone');
+      overlay.classList.add('visible');
+      stoneEl.classList.remove('landed');
+      stoneEl.classList.add('rolling');
+
+      // Heartbeat loop for last 15 / last 10
+      let heartbeatTimer = null;
+      if (tensionLevel >= 1) {
+        playHeartbeat(tensionLevel === 2);
+        heartbeatTimer = setInterval(() => playHeartbeat(tensionLevel === 2), tensionLevel === 2 ? 560 : 850);
+      }
+
+      // Pre-build animation keyframes over remaining numbers only
+      const rivals = remaining.filter(n => n !== targetNumber);
+      const comboType = tensionLevel === 2 && rivals.length >= 1 ? cryptoRandInt(4) : -1;
+
+      const startTime = performance.now();
+      let lastShown = -1;
+      let nextTickTime = startTime;
+
+      function step(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / totalDuration, 1);
+
+        if (progress < 1) {
+          if (now >= nextTickTime) {
+            let displayNum = targetNumber;
+            let interval = 70;
+
+            if (tensionLevel === 2 && rivals.length >= 1) {
+              // Last 10 stones: 5s total, final 2s (progress > 0.6) has 4 distinct twist combinations
+              if (progress < 0.6) {
+                displayNum = remaining[cryptoRandInt(remaining.length)];
+                interval = 65 + progress * 120;
+              } else {
+                const subP = (progress - 0.6) / 0.4; // 0 -> 1 over last 2 seconds
+                const rival1 = rivals[0];
+                const rival2 = rivals[1 % rivals.length];
+
+                if (comboType === 0) {
+                  // 1. Klasik Ters Köşe: Freezes on rival1, snaps to target at 0.86
+                  displayNum = subP < 0.86 ? rival1 : targetNumber;
+                  interval = subP < 0.86 ? 380 : 120;
+                } else if (comboType === 1) {
+                  // 2. İkili Düello: Ping-pongs between rival1 and target
+                  const toggle = Math.floor(subP * 6) % 2 === 0;
+                  displayNum = toggle ? rival1 : targetNumber;
+                  interval = 280;
+                } else if (comboType === 2) {
+                  // 3. Çift Ters Köşe: rival1 -> rival2 -> target at the final beat
+                  if (subP < 0.45) displayNum = rival1;
+                  else if (subP < 0.88) displayNum = rival2;
+                  else displayNum = targetNumber;
+                  interval = 340;
+                } else {
+                  // 4. Yavaş Sürünme: Creeps through remaining stones slowly
+                  const idx = Math.floor(subP * Math.min(remaining.length, 4)) % remaining.length;
+                  displayNum = idx === Math.min(remaining.length, 4) - 1 ? targetNumber : remaining[idx];
+                  interval = 440;
+                }
+              }
+            } else {
+              // Normal (2s) or Last 15 (3s) smooth deceleration across remaining numbers
+              if (remaining.length === 1) {
+                displayNum = targetNumber;
+              } else {
+                let candidate = remaining[cryptoRandInt(remaining.length)];
+                if (candidate === lastShown) {
+                  candidate = remaining[(remaining.indexOf(candidate) + 1) % remaining.length];
+                }
+                displayNum = candidate;
+              }
+              interval = 55 + Math.pow(progress, 2.3) * (tensionLevel === 1 ? 320 : 210);
+            }
+
+            if (displayNum !== lastShown) {
+              stoneEl.textContent = displayNum;
+              lastShown = displayNum;
+              playStoneTick(0.9 + progress * 0.25);
+            }
+            nextTickTime = now + interval;
+          }
+          requestAnimationFrame(step);
+        } else {
+          // Landed on final number!
+          if (heartbeatTimer) clearInterval(heartbeatTimer);
+          stoneEl.textContent = targetNumber;
+          stoneEl.classList.remove('rolling');
+          stoneEl.classList.add('landed');
+          playLandingChime();
+
+          finalizeDrawnNumber(targetNumber);
+
+          setTimeout(() => {
+            overlay.classList.remove('visible');
+            isDrawing = false;
+            document.getElementById('drawBtn').disabled = false;
+          }, 1350);
+        }
+      }
+
+      requestAnimationFrame(step);
+    }
+
+    function finalizeDrawnNumber(num) {
+      drawnNumbers.push(num);
+      saveGameState();
+      updateUI(num);
+
+      // Build Host Commentary
+      const remAfter = 90 - drawnNumbers.length;
+      const specialLine = settings.specialNumbers[String(num)];
+      const numSpoken = numberToTurkish(num);
+
+      let lineToSpeak = '';
+      if (specialLine) {
+        lineToSpeak = specialLine;
+      } else if (remAfter === 15) {
+        lineToSpeak = `${numSpoken}! ${KONUSMALAR_DB.sonTasKonusmalari.son15}`;
+      } else if (remAfter === 10) {
+        lineToSpeak = `${numSpoken}! ${KONUSMALAR_DB.sonTasKonusmalari.son10}`;
+      } else {
+        const shouldAddChatter =
+          settings.chatterFreq === 'high' ||
+          (settings.chatterFreq === 'normal' && drawnNumbers.length % 4 === 0);
+
+        if (shouldAddChatter) {
+          const stageLines = KONUSMALAR_DB.asamaKonusmalari[String(gameStage)] || [];
+          const extra = pickRandom(stageLines);
+          lineToSpeak = `${numSpoken}! ${extra}`;
+        } else if (drawnNumbers.length % 2 === 1) {
+          lineToSpeak = `Geliyor... ${numSpoken}!`;
+        } else {
+          lineToSpeak = `${numSpoken}!`;
+        }
+      }
+
+      // Optional Missed Claim Hint on Active Cards
+      if (settings.missedHint && activeCardIds.size > 0 && gameStage < 3) {
+        if (missedAlertCooldown > 0) {
+          missedAlertCooldown--;
+        } else if (hasUnclaimedMilestone()) {
+          lineToSpeak += ' ' + KONUSMALAR_DB.kacirilanUyari;
+          missedAlertCooldown = 3;
+        }
+      }
+
+      speakHost(lineToSpeak);
+    }
+
+    function updateUI(latestNum = null) {
+      // Update Grid
+      for (let i = 1; i <= 90; i++) {
+        const cell = document.getElementById('cell-' + i);
+        if (!cell) continue;
+        if (drawnNumbers.includes(i)) {
+          cell.classList.add('drawn');
+          if (i === latestNum) {
+            cell.classList.remove('just-drawn');
+            void cell.offsetWidth;
+            cell.classList.add('just-drawn');
+          }
+        } else {
+          cell.classList.remove('drawn', 'just-drawn');
+        }
+      }
+
+      // Counters & Tension Glow
+      const drawnCount = drawnNumbers.length;
+      const remCount = 90 - drawnCount;
+      document.getElementById('counterText').textContent = `${drawnCount} / ${remCount}`;
+
+      const tensionEl = document.getElementById('tensionOverlay');
+      if (remCount > 0 && remCount <= 10) {
+        tensionEl.className = 'active intense';
+      } else if (remCount > 10 && remCount <= 15) {
+        tensionEl.className = 'active';
+      } else {
+        tensionEl.className = '';
+      }
+
+      // Stage Pill
+      const stageBadge = document.getElementById('stageBadge');
+      if (gameStage === 0) stageBadge.textContent = 'Hedef: 1. Çinko';
+      else if (gameStage === 1) stageBadge.textContent = 'Hedef: 2. Çinko';
+      else if (gameStage === 2) stageBadge.textContent = 'Hedef: TOMBALA!';
+      else stageBadge.textContent = 'Oyun Tamamlandı';
+
+      if (remCount <= 15 && remCount > 0) {
+        stageBadge.classList.add('tension');
+        stageBadge.textContent = `Son ${remCount} Taş! (${stageBadge.textContent})`;
+      } else {
+        stageBadge.classList.remove('tension');
+      }
+
+      // Last 3 Drawn Stones (Crisp, large, no blur)
+      const recentContainer = document.getElementById('recentStones');
+      recentContainer.innerHTML = '';
+      const lastThree = drawnNumbers.slice(-3).reverse();
+      lastThree.forEach((n, idx) => {
+        const stone = document.createElement('div');
+        stone.className = 'mini-stone' + (idx === 0 ? ' latest' : '');
+        stone.textContent = n;
+        recentContainer.appendChild(stone);
+      });
+
+      // Active cards badge
+      document.getElementById('activeCardsBadge').textContent = `${activeCardIds.size} Aktif`;
+    }
+
+    // Card Evaluation Logic
+    function evaluateCard(card) {
+      const drawnSet = new Set(drawnNumbers);
+      const rowResults = card.satirlar.map((row, idx) => {
+        const hits = row.filter(n => drawnSet.has(n));
+        const missing = row.filter(n => !drawnSet.has(n));
+        return {
+          rowIndex: idx + 1,
+          numbers: row,
+          hits,
+          missing,
+          complete: missing.length === 0
+        };
+      });
+      const completedRows = rowResults.filter(r => r.complete).length;
+      return { card, rowResults, completedRows };
+    }
+
+    function hasUnclaimedMilestone() {
+      const requiredRows = gameStage + 1; // 1 for 1.Çinko, 2 for 2.Çinko, 3 for Tombala
+      for (const id of activeCardIds) {
+        const card = KARTLAR_DB.find(c => c.id === id);
+        if (card) {
+          const res = evaluateCard(card);
+          if (res.completedRows >= requiredRows) return true;
+        }
+      }
+      return false;
+    }
+
+    // Cards Modal Functions
+    function openCardsModal(tab = 'verify') {
+      document.getElementById('cardsModal').classList.add('open');
+      switchCardsTab(tab);
+    }
+
+    function switchCardsTab(tab) {
+      document.getElementById('tabVerify').classList.toggle('active', tab === 'verify');
+      document.getElementById('tabSelect').classList.toggle('active', tab === 'select');
+      document.getElementById('panelVerify').style.display = tab === 'verify' ? 'flex' : 'none';
+      document.getElementById('panelSelect').style.display = tab === 'select' ? 'flex' : 'none';
+      if (tab === 'verify') {
+        populateVerifySelect();
+        renderCardVerification();
+      } else {
+        renderCardSelector();
+      }
+    }
+
+    function renderCardSelector() {
+      const grid = document.getElementById('cardSelectorGrid');
+      grid.innerHTML = '';
+      KARTLAR_DB.forEach(card => {
+        const isSelected = activeCardIds.has(card.id);
+        const chip = document.createElement('div');
+        chip.className = 'card-chip' + (isSelected ? ' selected' : '');
+        chip.onclick = (e) => {
+          if (e.target.tagName === 'INPUT') return;
+          if (activeCardIds.has(card.id)) activeCardIds.delete(card.id);
+          else activeCardIds.add(card.id);
+          saveGameState();
+          updateUI();
+          renderCardSelector();
+        };
+
+        const playerName = cardPlayers[card.id] || '';
+        chip.innerHTML = `
+          <div class="card-chip-top">
+            <span>Kart #${card.id}</span>
+            <span class="color-dot" style="background:${card.renkKodu}" title="${card.renkAdi}"></span>
+          </div>
+          <div style="font-size:0.76rem; color:var(--text-muted);">${card.renkAdi} ${isSelected ? '• Aktif' : ''}</div>
+          <input class="card-player-input" type="text" placeholder="Oyuncu adı..." value="${playerName}"
+            oninput="updateCardPlayer(${card.id}, this.value)" />
+        `;
+        grid.appendChild(chip);
+      });
+    }
+
+    function updateCardPlayer(id, name) {
+      cardPlayers[id] = name;
+      saveGameState();
+    }
+
+    function selectAllCards(select) {
+      if (select) KARTLAR_DB.forEach(c => activeCardIds.add(c.id));
+      else activeCardIds.clear();
+      saveGameState();
+      updateUI();
+      renderCardSelector();
+    }
+
+    function populateVerifySelect() {
+      const sel = document.getElementById('verifyCardSelect');
+      const prevVal = sel.value;
+      sel.innerHTML = '';
+
+      const ordered = [
+        ...KARTLAR_DB.filter(c => activeCardIds.has(c.id)),
+        ...KARTLAR_DB.filter(c => !activeCardIds.has(c.id))
+      ];
+
+      ordered.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c.id;
+        const activeTag = activeCardIds.has(c.id) ? '★ Aktif - ' : '';
+        const playerTag = cardPlayers[c.id] ? ` (${cardPlayers[c.id]})` : '';
+        opt.textContent = `${activeTag}Kart #${c.id} - ${c.renkAdi}${playerTag}`;
+        sel.appendChild(opt);
+      });
+
+      if (prevVal && ordered.some(c => String(c.id) === prevVal)) {
+        sel.value = prevVal;
+      }
+    }
+
+    function getColumnForNumber(n) {
+      if (n === 90) return 8;
+      return Math.floor(n / 10);
+    }
+
+    function renderCardVerification() {
+      const id = Number(document.getElementById('verifyCardSelect').value);
+      const card = KARTLAR_DB.find(c => c.id === id);
+      if (!card) return;
+
+      const evalRes = evaluateCard(card);
+      const drawnSet = new Set(drawnNumbers);
+
+      // Build 3x9 physical grid HTML
+      let gridHtml = '';
+      evalRes.rowResults.forEach(r => {
+        const colMap = new Array(9).fill(null);
+        r.numbers.forEach(n => {
+          colMap[getColumnForNumber(n)] = n;
+        });
+        for (let col = 0; col < 9; col++) {
+          const val = colMap[col];
+          if (val === null) {
+            gridHtml += `<div class="p-cell" style="background:${card.renkKodu}"></div>`;
+          } else {
+            const isHit = drawnSet.has(val);
+            const cls = 'p-cell filled' + (isHit ? ' hit' : '') + (r.complete ? ' row-complete' : '');
+            gridHtml += `<div class="${cls}">${val}</div>`;
+          }
+        }
+      });
+
+      document.getElementById('cardPreviewArea').innerHTML = `
+        <div class="physical-card-frame" style="background:${card.renkKodu}">
+          <div class="physical-card-id">${card.id}</div>
+          <div class="physical-card-grid">${gridHtml}</div>
+        </div>
+      `;
+
+      // Evaluate against current gameStage
+      const targetStage = Math.min(gameStage + 1, 3); // 1, 2, or 3
+      const stageNames = { 1: '1. Çinko', 2: '2. Çinko', 3: 'TOMBALA' };
+      const isValid = evalRes.completedRows >= targetStage;
+      const playerLabel = cardPlayers[card.id] ? ` (${cardPlayers[card.id]})` : '';
+
+      const resBox = document.getElementById('verifyResultArea');
+      if (isValid) {
+        resBox.innerHTML = `
+          <div class="verify-result-box valid">
+            <div>
+              <div style="font-size:1.15rem; font-weight:900;">✅ ${stageNames[targetStage]} GEÇERLİ! — Kart #${card.id}${playerLabel}</div>
+              <div style="font-size:0.9rem; margin-top:4px;">Tamamlanan satır sayısı: <strong>${evalRes.completedRows} / 3</strong></div>
+            </div>
+            <button class="small-btn primary" style="padding:12px 18px; font-size:0.95rem;"
+              onclick="closeModal('cardsModal'); celebrateStage(${targetStage}, ${card.id});">
+              🎉 Onayla ve Kutla
+            </button>
+          </div>
+        `;
+      } else {
+        const closestRows = [...evalRes.rowResults]
+          .filter(r => !r.complete)
+          .sort((a, b) => a.missing.length - b.missing.length);
+        const missingPreview = closestRows
+          .map(r => `${r.rowIndex}. Satır eksik: [${r.missing.join(', ')}]`)
+          .join(' • ');
+
+        resBox.innerHTML = `
+          <div class="verify-result-box invalid">
+            <div>
+              <div style="font-size:1.1rem; font-weight:900;">❌ ${stageNames[targetStage]} İÇİN EKSİK VAR — Kart #${card.id}${playerLabel}</div>
+              <div style="font-size:0.88rem; margin-top:4px;">Tamamlanan satır: <strong>${evalRes.completedRows} / 3</strong> (Gereken: ${targetStage})</div>
+              <div style="font-size:0.85rem; margin-top:4px;">${missingPreview}</div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function checkAllActiveCards() {
+      if (activeCardIds.size === 0) {
+        alert('Önce "Oyundaki Kartları Seç" sekmesinden aktif kartları işaretleyin.');
+        return;
+      }
+      const targetStage = Math.min(gameStage + 1, 3);
+      let bestCardId = null;
+      let maxRows = -1;
+
+      activeCardIds.forEach(id => {
+        const card = KARTLAR_DB.find(c => c.id === id);
+        if (card) {
+          const res = evaluateCard(card);
+          if (res.completedRows > maxRows) {
+            maxRows = res.completedRows;
+            bestCardId = id;
+          }
+        }
+      });
+
+      if (bestCardId !== null) {
+        document.getElementById('verifyCardSelect').value = bestCardId;
+        renderCardVerification();
+      }
+    }
+
+    // Celebrations & Confetti
+    function celebrateStage(stageNum, cardId = null) {
+      gameStage = Math.max(gameStage, stageNum);
+      saveGameState();
+      updateUI();
+
+      const titles = { 1: '1. ÇİNKO!', 2: '2. ÇİNKO!', 3: 'TOMBALA!' };
+      const playerInfo = cardId ? ` • Kart #${cardId}${cardPlayers[cardId] ? ' (' + cardPlayers[cardId] + ')' : ''}` : '';
+      const subs = {
+        1: `Tebrikler!${playerInfo} — Sırada 2. Çinko var!`,
+        2: `Harika!${playerInfo} — Artık büyük ödül TOMBALA zamanı!`,
+        3: `Muhteşem Zafer!${playerInfo} — Oyun Tamamlandı!`
+      };
+      const speechKeys = { 1: 'cinko1', 2: 'cinko2', 3: 'tombala' };
+
+      document.getElementById('celTitle').textContent = titles[stageNum];
+      document.getElementById('celSub').textContent = subs[stageNum];
+      document.getElementById('celebrationOverlay').classList.add('visible');
+
+      playCelebrationFanfare();
+      launchConfetti(stageNum === 3 ? 220 : 120);
+      speakHost(KONUSMALAR_DB.kutlamalar[speechKeys[stageNum]]);
+    }
+
+    function hideCelebration() {
+      document.getElementById('celebrationOverlay').classList.remove('visible');
+    }
+
+    function launchConfetti(count = 130) {
+      const canvas = document.getElementById('confettiCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#e61919', '#f59e0b', '#10b981', '#3b82f6', '#ec4899', '#8b5cf6'];
+      const pieces = Array.from({ length: count }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * canvas.height * 0.4,
+        w: 8 + Math.random() * 8,
+        h: 12 + Math.random() * 10,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vx: -2.5 + Math.random() * 5,
+        vy: 3 + Math.random() * 5,
+        rot: Math.random() * 360,
+        vrot: -6 + Math.random() * 12
+      }));
+
+      let frames = 0;
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        frames++;
+        if (frames < 190) requestAnimationFrame(animate);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      requestAnimationFrame(animate);
+    }
+
+    // Controls & Settings
+    function toggleHostVoice() {
+      settings.hostVoiceEnabled = !settings.hostVoiceEnabled;
+      const btn = document.getElementById('voiceToggleBtn');
+      btn.textContent = settings.hostVoiceEnabled ? '🎙️' : '🔇';
+      btn.classList.toggle('muted', !settings.hostVoiceEnabled);
+      if (!settings.hostVoiceEnabled && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      saveSettings();
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    function toggleDarkTheme(enabled) {
+      settings.darkTheme = enabled;
+      document.body.classList.toggle('dark-theme', enabled);
+      saveSettings();
+    }
+
+    function confirmReset() {
+      if (drawnNumbers.length === 0 || confirm('Mevcut çekiliş sıfırlanıp yeni oyuna başlansın mı?')) {
+        drawnNumbers = [];
+        gameStage = 0;
+        missedAlertCooldown = 0;
+        hideCelebration();
+        saveGameState();
+        updateUI();
+        speakHost('Yeni oyun başladı, torba hazır! İlk taş için boşluk tuşuna basın.');
+      }
+    }
+
+    function openSettingsModal() {
+      syncSettingsForm();
+      document.getElementById('settingsModal').classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function backdropClose(e, id) {
+      if (e.target.id === id) closeModal(id);
+    }
+
+    function syncSettingsForm() {
+      document.getElementById('voiceCharacterSelect').value = settings.character;
+      document.getElementById('chatterFreqSelect').value = settings.chatterFreq;
+      document.getElementById('darkThemeToggle').checked = settings.darkTheme;
+      document.getElementById('subtitleToggle').checked = settings.showSubtitles;
+      document.getElementById('missedHintToggle').checked = settings.missedHint;
+
+      const lines = Object.entries(settings.specialNumbers)
+        .map(([k, v]) => `${k}=${v}`)
+        .join('\n');
+      document.getElementById('specialNumbersInput').value = lines;
+
+      const btn = document.getElementById('voiceToggleBtn');
+      btn.textContent = settings.hostVoiceEnabled ? '🎙️' : '🔇';
+      btn.classList.toggle('muted', !settings.hostVoiceEnabled);
+      document.body.classList.toggle('dark-theme', settings.darkTheme);
+    }
+
+    function saveSettings() {
+      settings.character = document.getElementById('voiceCharacterSelect').value;
+      settings.chatterFreq = document.getElementById('chatterFreqSelect').value;
+      settings.showSubtitles = document.getElementById('subtitleToggle').checked;
+      settings.missedHint = document.getElementById('missedHintToggle').checked;
+
+      const rawLines = document.getElementById('specialNumbersInput').value.split('\n');
+      const parsedSpecials = {};
+      rawLines.forEach(line => {
+        const eqIdx = line.indexOf('=');
+        if (eqIdx > 0) {
+          const numKey = line.slice(0, eqIdx).trim();
+          const phrase = line.slice(eqIdx + 1).trim();
+          if (numKey && phrase) parsedSpecials[numKey] = phrase;
+        }
+      });
+      settings.specialNumbers = parsedSpecials;
+      localStorage.setItem('tombala_settings_v2', JSON.stringify(settings));
+    }
+
+    function testHostVoice() {
+      saveSettings();
+      const wasMuted = !settings.hostVoiceEnabled;
+      if (wasMuted) settings.hostVoiceEnabled = true;
+      speakHost('Merhaba! Kırk bir, Kocaeli geliyor! Tombala heyecanı başlıyor, hazır mısınız?');
+      if (wasMuted) settings.hostVoiceEnabled = false;
+    }
+
+    function saveGameState() {
+      localStorage.setItem('tombala_game_v2', JSON.stringify({
+        drawnNumbers,
+        gameStage,
+        activeCardIds: Array.from(activeCardIds),
+        cardPlayers
+      }));
+    }
+
+    function loadSavedState() {
+      try {
+        const s = JSON.parse(localStorage.getItem('tombala_settings_v2'));
+        if (s) settings = { ...settings, ...s };
+        const g = JSON.parse(localStorage.getItem('tombala_game_v2'));
+        if (g) {
+          drawnNumbers = g.drawnNumbers || [];
+          gameStage = g.gameStage || 0;
+          activeCardIds = new Set(g.activeCardIds || []);
+          cardPlayers = g.cardPlayers || {};
+        }
+      } catch (e) {}
+    }
+
+    // Keyboard Shortcuts
+    document.addEventListener('keydown', (e) => {
+      const isInput = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName);
+      if (isInput) return;
+
+      const anyModalOpen = document.querySelector('.modal-backdrop.open');
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+        hideCelebration();
+        return;
+      }
+      if (anyModalOpen) return;
+
+      if (e.code === 'Space') {
+        e.preventDefault();
+        triggerDraw();
+      } else if (e.key === '1') {
+        celebrateStage(1);
+      } else if (e.key === '2') {
+        celebrateStage(2);
+      } else if (e.key === '3' || e.key.toLowerCase() === 't') {
+        celebrateStage(3);
+      } else if (e.key.toLowerCase() === 'k') {
+        openCardsModal('verify');
+      } else if (e.key.toLowerCase() === 'm') {
+        toggleHostVoice();
+      } else if (e.key.toLowerCase() === 'f') {
+        toggleFullscreen();
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+{
+  "ozelNumaralar": {
+    "1": "Bir numara! Açılış geldi, haydi rastgele!",
+    "13": "On üç! Uğurlu mu uğursuz mu göreceğiz!",
+    "34": "Otuz dört! İstanbul geliyor!",
+    "41": "Kırk bir! Kocaeli geliyor! Kırk bir kere maşallah!",
+    "55": "Elli beş! Samsun!",
+    "61": "Altmış bir! Trabzon geliyor!",
+    "66": "Altmış altı! Baş aşağı doksan dokuz!",
+    "81": "Seksen bir! Düzce!",
+    "90": "Doksan! Torbanın dibi, son durak!"
+  },
+  "girisCumleleri": [
+    "Geliyor... Hazır mısınız?",
+    "Bakalım torbadan ne çıkacak?",
+    "Dikkatler kartlarda, geliyor!",
+    "Elini torbaya daldırdık, işte numara!"
+  ],
+  "asamaKonusmalari": {
+    "0": [
+      "Henüz birinci çinko sesi yok, kartlara iyi bakın!",
+      "Taşlar akıyor, ilk çinko kimden gelecek bakalım?",
+      "Gözler satırlarda, birinci çinko yakındır!"
+    ],
+    "1": [
+      "Birinci çinko tamam! Şimdi sıra ikinci çinkoda!",
+      "İkinci çinko yok mu, numara mı kaçırdınız yoksa?",
+      "Gözler ikinci çinkoda, iki satırı kim tamamlayacak?"
+    ],
+    "2": [
+      "İkinci çinko da gitti! Artık büyük ödül tombala zamanı!",
+      "Tek taş bekleyenler nefesini tuttu, tombala kimde?",
+      "Heyecan dorukta, her an biri tombala diye bağırabilir!"
+    ]
+  },
+  "sonTasKonusmalari": {
+    "son15": "Son on beş taşa girdik! Kalpler hızlanıyor, dikkatler zirvede!",
+    "son10": "Artık son on taş! Her numara kaderi değiştirebilir!"
+  },
+  "kutlamalar": {
+    "cinko1": "Tebrikler! Birinci çinko geldi! Şimdi gözler ikinci çinkoda!",
+    "cinko2": "Harika! İkinci çinko da tamam! Artık büyük heyecan, sıra tombalada!",
+    "tombala": "Ve TOMBALA! Muhteşem bir oyun oldu, kazananı gönülden tebrik ediyoruz!"
+  },
+  "kacirilanUyari": "Sanki aktif kartlardan birinde bir şeyler tamamlandı, kartlara bir daha iyi bakın!"
+}

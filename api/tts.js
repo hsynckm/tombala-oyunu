@@ -5,11 +5,11 @@ export default async function handler(req, res) {
 
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
-    return res.status(501).json({ error: 'GEMINI_API_KEY tanımlı değil, tarayıcı sesi kullanılıyor.' });
+    return res.status(501).json({ error: 'GEMINI_API_KEY tanımlı değil.' });
   }
 
   try {
-    const { text, voiceName = 'Puck' } = req.body || {};
+    const { text, voiceName = 'Puck', stylePrompt = 'Canlı, doğal ve samimi bir Türkçe tombala sunucusu gibi oku' } = req.body || {};
     if (!text) {
       return res.status(400).json({ error: 'Metin gerekli.' });
     }
@@ -19,7 +19,7 @@ export default async function handler(req, res) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        contents: [{ parts: [{ text: `Canlı, doğal ve samimi bir Türkçe tombala sunucusu gibi oku: ${text}` }] }],
+        contents: [{ parts: [{ text: `${stylePrompt}: ${text}` }] }],
         generationConfig: {
           responseModalities: ['AUDIO'],
           speechConfig: {

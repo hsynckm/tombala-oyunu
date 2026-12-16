@@ -17,6 +17,10 @@
       --text-muted: #646d7a;
       --accent-red: #e61919;
       --accent-red-dark: #b80f0f;
+      --kocaeli-green: #00843d;
+      --kocaeli-green-light: #16c65f;
+      --kocaeli-green-dark: #004d23;
+      --kocaeli-black: #0a0a0a;
       --btn-bg: #23272f;
       --btn-text: #ffffff;
       --modal-bg: rgba(15, 18, 24, 0.72);
@@ -88,7 +92,7 @@
     /* Main Layout */
     .app-container {
       display: grid;
-      grid-template-columns: 1fr 270px;
+      grid-template-columns: 1fr 278px;
       gap: 20px;
       width: 100vw;
       height: 100vh;
@@ -134,13 +138,32 @@
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
     }
 
+    /* 41 Kocaelispor Cell (Green background, Black number) */
+    .num-cell.drawn.kocaeli-cell {
+      background: var(--kocaeli-green);
+      border: 2.5px solid var(--kocaeli-black);
+      color: var(--kocaeli-black);
+      font-weight: 900;
+      box-shadow: 0 4px 14px rgba(0, 132, 61, 0.4);
+    }
+
     .num-cell.just-drawn {
       animation: cellPop 0.55s ease;
+    }
+
+    .num-cell.just-drawn.kocaeli-cell {
+      animation: cellPopKocaeli 0.65s ease;
     }
 
     @keyframes cellPop {
       0% { transform: scale(1); }
       45% { transform: scale(1.16); background: var(--accent-red); color: #fff; border-color: var(--accent-red); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes cellPopKocaeli {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.22); background: var(--kocaeli-green-light); color: var(--kocaeli-black); border-color: var(--kocaeli-black); }
       100% { transform: scale(1); }
     }
 
@@ -158,13 +181,13 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 12px;
+      gap: 11px;
       width: 100%;
     }
 
     .draw-btn {
       width: 100%;
-      padding: 16px 20px;
+      padding: 15px 20px;
       border: none;
       border-radius: 14px;
       background: var(--btn-bg);
@@ -192,18 +215,18 @@
 
     .icon-row {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
       width: 100%;
     }
 
     .icon-btn {
-      height: 44px;
+      height: 42px;
       border-radius: 11px;
       border: 1.5px solid var(--cell-border);
       background: var(--surface);
       color: var(--text-main);
-      font-size: 1.15rem;
+      font-size: 1.1rem;
       cursor: pointer;
       display: flex;
       align-items: center;
@@ -223,15 +246,21 @@
       color: #b91c1c;
     }
 
+    .icon-btn.api-active {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #14532d;
+    }
+
     /* Cards & Check Button */
     .cards-action-btn {
       width: 100%;
-      padding: 11px 14px;
+      padding: 10px 14px;
       border-radius: 12px;
       border: 1.5px solid var(--cell-border);
       background: var(--surface);
       color: var(--text-main);
-      font-size: 0.95rem;
+      font-size: 0.93rem;
       font-weight: 700;
       cursor: pointer;
       display: flex;
@@ -247,7 +276,7 @@
     .badge-count {
       background: var(--accent-red);
       color: #fff;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 800;
       padding: 2px 9px;
       border-radius: 999px;
@@ -259,16 +288,16 @@
       background: var(--surface);
       border: 1.5px solid var(--cell-border);
       border-radius: 14px;
-      padding: 12px 14px;
+      padding: 11px 14px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
     }
 
     .stats-row {
       display: flex;
       justify-content: space-between;
-      font-size: 0.95rem;
+      font-size: 0.93rem;
       font-weight: 700;
     }
 
@@ -278,7 +307,7 @@
 
     .stage-pill {
       text-align: center;
-      font-size: 0.85rem;
+      font-size: 0.83rem;
       font-weight: 800;
       padding: 6px 10px;
       border-radius: 8px;
@@ -297,12 +326,12 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       width: 100%;
     }
 
     .recent-label {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 1px;
@@ -313,20 +342,20 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 12px;
-      min-height: 265px;
+      gap: 11px;
+      min-height: 262px;
       justify-content: flex-start;
     }
 
     .mini-stone {
-      width: 82px;
-      height: 82px;
+      width: 80px;
+      height: 80px;
       border-radius: 50%;
       background: radial-gradient(circle at 32% 28%, #ff3b3b, var(--accent-red) 62%, var(--accent-red-dark) 100%);
       border: 3px solid #b30000;
       box-shadow: 0 6px 16px rgba(230, 25, 25, 0.32), inset 0 0 0 4px rgba(255, 255, 255, 0.14);
       color: #ffffff;
-      font-size: 2.25rem;
+      font-size: 2.2rem;
       font-weight: 900;
       display: flex;
       align-items: center;
@@ -337,10 +366,18 @@
     }
 
     .mini-stone.latest {
-      width: 88px;
-      height: 88px;
-      font-size: 2.5rem;
+      width: 86px;
+      height: 86px;
+      font-size: 2.45rem;
       box-shadow: 0 8px 22px rgba(230, 25, 25, 0.45), inset 0 0 0 4px rgba(255, 255, 255, 0.22);
+    }
+
+    /* 41 Kocaelispor Mini Stone (Green background, Black number) */
+    .mini-stone.kocaeli-stone {
+      background: radial-gradient(circle at 32% 28%, var(--kocaeli-green-light), var(--kocaeli-green) 62%, var(--kocaeli-green-dark) 100%);
+      border: 3.5px solid var(--kocaeli-black);
+      box-shadow: 0 8px 22px rgba(0, 132, 61, 0.48), inset 0 0 0 4px rgba(0, 0, 0, 0.18);
+      color: var(--kocaeli-black);
     }
 
     /* Quick Celebration Bar */
@@ -404,6 +441,16 @@
       transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
+    /* 41 Kocaelispor Big Stone (Green background, Black number) */
+    .big-stone.kocaeli-stone {
+      background: radial-gradient(circle at 30% 25%, var(--kocaeli-green-light), var(--kocaeli-green) 60%, var(--kocaeli-green-dark) 100%);
+      border: 10px solid var(--kocaeli-black);
+      box-shadow:
+        0 28px 75px rgba(0, 132, 61, 0.55),
+        inset 0 0 0 14px rgba(0, 0, 0, 0.18);
+      color: var(--kocaeli-black);
+    }
+
     .big-stone.rolling {
       transform: scale(0.95);
     }
@@ -432,6 +479,13 @@
       transition: opacity 0.25s ease, transform 0.25s ease;
       max-width: 84vw;
       text-align: center;
+    }
+
+    #subtitleBanner.kocaeli-banner {
+      background: var(--kocaeli-green);
+      color: var(--kocaeli-black);
+      border: 3px solid var(--kocaeli-black);
+      font-weight: 900;
     }
 
     #subtitleBanner.visible {
@@ -589,7 +643,7 @@
     }
 
     .small-btn {
-      padding: 8px 14px;
+      padding: 9px 14px;
       border-radius: 9px;
       border: 1.5px solid var(--cell-border);
       background: var(--cell-bg);
@@ -602,6 +656,12 @@
     .small-btn.primary {
       background: var(--accent-red);
       border-color: var(--accent-red);
+      color: #fff;
+    }
+
+    .small-btn.green {
+      background: #16a34a;
+      border-color: #16a34a;
       color: #fff;
     }
 
@@ -762,7 +822,7 @@
       color: #7f1d1d;
     }
 
-    /* Settings Form */
+    /* Settings & API Key Form */
     .form-group {
       display: flex;
       flex-direction: column;
@@ -779,6 +839,7 @@
       display: flex;
       gap: 10px;
       align-items: center;
+      flex-wrap: wrap;
     }
 
     select, input[type="text"], input[type="password"], textarea {
@@ -805,6 +866,32 @@
       background: var(--bg);
       border: 1px solid var(--cell-border);
       font-weight: 700;
+    }
+
+    .api-status-box {
+      padding: 14px 16px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    .api-status-box.ok {
+      background: #dcfce7;
+      border: 1.5px solid #16a34a;
+      color: #14532d;
+    }
+
+    .api-status-box.warn {
+      background: #fef3c7;
+      border: 1.5px solid #d97706;
+      color: #78350f;
+    }
+
+    .api-status-box.err {
+      background: #fee2e2;
+      border: 1.5px solid #dc2626;
+      color: #7f1d1d;
     }
   </style>
 </head>
@@ -842,8 +929,9 @@
         <div class="icon-row">
           <button class="icon-btn" title="Yeni Oyun / Sıfırla" onclick="confirmReset()">↻</button>
           <button id="voiceToggleBtn" class="icon-btn" title="Sunucu Sesini Aç/Kapat (M)" onclick="toggleHostVoice()">🎙️</button>
+          <button id="apiKeyQuickBtn" class="icon-btn" title="Gemini API Anahtarı (Doğal Sesleri Aktifleştir)" onclick="openSettingsModal('api')">🔑</button>
           <button class="icon-btn" title="Tam Ekran (F)" onclick="toggleFullscreen()">⛶</button>
-          <button class="icon-btn" title="Ayarlar" onclick="openSettingsModal()">⚙️</button>
+          <button class="icon-btn" title="Ayarlar" onclick="openSettingsModal('general')">⚙️</button>
         </div>
 
         <button class="cards-action-btn" onclick="openCardsModal('verify')">
@@ -912,65 +1000,97 @@
     </div>
   </div>
 
-  <!-- Settings Modal -->
+  <!-- Settings & API Key Modal -->
   <div id="settingsModal" class="modal-backdrop" onclick="backdropClose(event, 'settingsModal')">
-    <div class="modal-box" style="max-width:640px;">
+    <div class="modal-box" style="max-width:660px;">
       <div class="modal-header">
-        <h2>Oyun ve Sunucu Ayarları</h2>
+        <h2>Oyun, Ses ve API Ayarları</h2>
         <button class="close-modal" onclick="closeModal('settingsModal')">✕</button>
       </div>
+      <div class="modal-tabs">
+        <button id="tabSettingsApi" class="tab-btn active" onclick="switchSettingsTab('api')">🔑 API Anahtarı & Sesler</button>
+        <button id="tabSettingsGeneral" class="tab-btn" onclick="switchSettingsTab('general')">⚙️ Oyun & Replikler</button>
+      </div>
       <div class="modal-body">
-        <div class="form-group">
-          <label>Sunucu Ses Karakteri</label>
-          <div class="form-row">
-            <select id="voiceCharacterSelect" style="flex:1;" onchange="saveSettings()">
-              <option value="kerem">Kerem (Erkek - Enerjik & Samimi)</option>
-              <option value="selim">Selim (Erkek - Tok & Klasik)</option>
-              <option value="burak">Burak (Erkek - Heyecanlı Sunucu)</option>
-              <option value="elif">Elif (Kadın - Neşeli & Akıcı)</option>
-              <option value="defne">Defne (Kadın - Sıcak & Doğal)</option>
-              <option value="zeynep">Zeynep (Kadın - Canlı & Dinamik)</option>
-            </select>
-            <button class="small-btn primary" onclick="testHostVoice()">🔊 Sesi Test Et</button>
+        <!-- Tab 1: API Key & Voice Characters -->
+        <div id="panelSettingsApi" style="display:flex; flex-direction:column; gap:16px;">
+          <div id="apiStatusBox" class="api-status-box warn">
+            ⚠️ Gemini API Anahtarı girilmedi. Şu an tarayıcınızın tek standart sesi kullanılıyor; 6 farklı doğal sunucu sesini aktifleştirmek için aşağıya API anahtarınızı yapıştırın.
+          </div>
+
+          <div class="form-group">
+            <label>Gemini API Anahtarı (AIzaSy...)</label>
+            <div class="form-row">
+              <input id="geminiApiKeyInput" type="password" style="flex:1;" placeholder="AIzaSy... anahtarınızı buraya yapıştırın" />
+              <button class="small-btn" type="button" onclick="toggleApiKeyVisibility()">👁️</button>
+              <button class="small-btn green" type="button" onclick="saveAndActivateApiKey()">✅ Kaydet ve Aktifleştir</button>
+              <button class="small-btn" type="button" onclick="clearApiKey()" title="Anahtarı Sil">🗑️</button>
+            </div>
+            <span style="font-size:0.8rem; color:var(--text-muted);">
+              Anahtarınız yalnızca bu tarayıcıda (localStorage) saklanır; GitHub kodunuza yazılmaz. (Ücretsiz anahtar: aistudio.google.com/apikey)
+            </span>
+          </div>
+
+          <div class="form-group">
+            <label>Sunucu Ses Karakteri (API Anahtarı Aktifken 6 Gerçek Farklı Ses Çalışır)</label>
+            <div class="form-row">
+              <select id="voiceCharacterSelect" style="flex:1;" onchange="saveSettings()">
+                <option value="kerem">Kerem — Erkek (Enerjik & Samimi Genç Sunucu)</option>
+                <option value="selim">Selim — Erkek (Tok, Ağırbaşlı & Klasik Ses)</option>
+                <option value="burak">Burak — Erkek (Heyecanlı Stadyum Spikeri Tarzı)</option>
+                <option value="elif">Elif — Kadın (Neşeli, Akıcı & Sıcak Ses)</option>
+                <option value="defne">Defne — Kadın (Yumuşak, Doğal & Zarif Ses)</option>
+                <option value="zeynep">Zeynep — Kadın (Canlı, Dinamik & Coşkulu Ses)</option>
+              </select>
+              <button class="small-btn primary" type="button" onclick="testHostVoice()">🔊 Sesi Test Et</button>
+            </div>
+          </div>
+
+          <div class="form-group" id="browserVoiceFallbackGroup">
+            <label>Yedek Tarayıcı Sesi (API Anahtarı Yoksa Kullanılır)</label>
+            <select id="browserVoiceSelect" onchange="saveSettings()"></select>
           </div>
         </div>
 
-        <div class="form-group">
-          <label>Ara Konuşma Sıklığı</label>
-          <select id="chatterFreqSelect" onchange="saveSettings()">
-            <option value="normal">Dengeli (Önerilen - Geveze Olmayan)</option>
-            <option value="low">Sadece Özel Sayılar & Önemli Anlar</option>
-            <option value="high">Sık (Her Taşta Canlı Sunum)</option>
-          </select>
-        </div>
+        <!-- Tab 2: General & Phrases -->
+        <div id="panelSettingsGeneral" style="display:none; flex-direction:column; gap:16px;">
+          <div class="form-group">
+            <label>Ara Konuşma Sıklığı</label>
+            <select id="chatterFreqSelect" onchange="saveSettings()">
+              <option value="normal">Dengeli (Önerilen - Geveze Olmayan)</option>
+              <option value="low">Sadece Özel Sayılar & Önemli Anlar</option>
+              <option value="high">Sık (Her Taşta Canlı Sunum)</option>
+            </select>
+          </div>
 
-        <div class="switch-row">
-          <span>🌙 Koyu Tema (TV / Gece Modu)</span>
-          <input type="checkbox" id="darkThemeToggle" onchange="toggleDarkTheme(this.checked)" />
-        </div>
+          <div class="switch-row">
+            <span>🌙 Koyu Tema (TV / Gece Modu)</span>
+            <input type="checkbox" id="darkThemeToggle" onchange="toggleDarkTheme(this.checked)" />
+          </div>
 
-        <div class="switch-row">
-          <span>💬 Sunucu Konuşmalarını Altyazı Göster</span>
-          <input type="checkbox" id="subtitleToggle" checked onchange="saveSettings()" />
-        </div>
+          <div class="switch-row">
+            <span>💬 Sunucu Konuşmalarını Altyazı Göster</span>
+            <input type="checkbox" id="subtitleToggle" checked onchange="saveSettings()" />
+          </div>
 
-        <div class="switch-row">
-          <span>🕵️ Aktif Kartlarda Kaçırılan Çinko/Tombala Uyarısı</span>
-          <input type="checkbox" id="missedHintToggle" checked onchange="saveSettings()" />
-        </div>
+          <div class="switch-row">
+            <span>🕵️ Aktif Kartlarda Kaçırılan Çinko/Tombala Uyarısı</span>
+            <input type="checkbox" id="missedHintToggle" checked onchange="saveSettings()" />
+          </div>
 
-        <div class="form-group">
-          <label>Özel Numara Replikleri (Her satıra: Sayı=Replik)</label>
-          <textarea id="specialNumbersInput" onchange="saveSettings()"></textarea>
+          <div class="form-group">
+            <label>Özel Numara Replikleri (Her satıra: Sayı=Replik)</label>
+            <textarea id="specialNumbersInput" onchange="saveSettings()"></textarea>
+          </div>
         </div>
       </div>
     </div>
   </div>
 
   <script>
-    // Embedded fallback data (so it works offline on file:// AND loads ./data/*.json on GitHub/Vercel)
+    // Embedded fallback data
     const FALLBACK_KARTLAR = {"meta": {"aciklama": "Fiziksel tombala kart arşivi (3 numaralı kart hariç 1-20 arası 19 kart)", "toplam_kart": 19, "eksik_kartlar": [3]}, "kartlar": [{"id": 1, "renkAdi": "Koyu Yeşil", "renkKodu": "#2e6f24", "satirlar": [[6, 11, 35, 50, 72], [15, 27, 44, 63, 82], [8, 28, 37, 59, 77]]}, {"id": 2, "renkAdi": "Mor", "renkKodu": "#882d98", "satirlar": [[9, 12, 34, 54, 73], [19, 24, 44, 66, 84], [7, 26, 35, 59, 70]]}, {"id": 4, "renkAdi": "Koyu Pembe", "renkKodu": "#c82882", "satirlar": [[3, 12, 30, 53, 73], [16, 21, 41, 61, 87], [9, 24, 35, 57, 70]]}, {"id": 5, "renkAdi": "Hardal", "renkKodu": "#a67c1e", "satirlar": [[2, 23, 43, 60, 74], [12, 32, 53, 79, 80], [5, 20, 49, 69, 84]]}, {"id": 6, "renkAdi": "Açık Pembe", "renkKodu": "#e5a9a9", "satirlar": [[2, 23, 45, 64, 71], [18, 32, 58, 78, 80], [5, 25, 49, 69, 86]]}, {"id": 7, "renkAdi": "Bej", "renkKodu": "#d8be9e", "satirlar": [[2, 13, 36, 58, 74], [19, 22, 47, 67, 89], [8, 27, 38, 52, 79]]}, {"id": 8, "renkAdi": "Bej", "renkKodu": "#d8be9e", "satirlar": [[1, 20, 40, 64, 76], [10, 30, 56, 79, 88], [2, 23, 46, 68, 87]]}, {"id": 9, "renkAdi": "Mavi", "renkKodu": "#1276c3", "satirlar": [[1, 25, 40, 61, 75], [11, 31, 59, 78, 85], [3, 26, 42, 64, 88]]}, {"id": 10, "renkAdi": "Koyu Pembe", "renkKodu": "#c43b8c", "satirlar": [[1, 24, 43, 62, 70], [14, 33, 54, 75, 85], [4, 29, 45, 69, 81]]}, {"id": 11, "renkAdi": "Fıstık Yeşili", "renkKodu": "#a3b818", "satirlar": [[1, 21, 45, 62, 70], [17, 39, 50, 73, 81], [4, 28, 48, 65, 90]]}, {"id": 12, "renkAdi": "Fıstık Yeşili", "renkKodu": "#9cb31c", "satirlar": [[1, 11, 39, 51, 78], [18, 20, 43, 63, 88], [7, 28, 31, 55, 75]]}, {"id": 13, "renkAdi": "Gri", "renkKodu": "#b8bcc0", "satirlar": [[3, 20, 43, 60, 71], [13, 33, 55, 79, 81], [7, 25, 49, 68, 88]]}, {"id": 14, "renkAdi": "Gri", "renkKodu": "#c4c7ca", "satirlar": [[3, 22, 45, 60, 72], [18, 38, 51, 78, 81], [6, 29, 48, 66, 86]]}, {"id": 15, "renkAdi": "Fıstık Yeşili", "renkKodu": "#a8bd24", "satirlar": [[3, 22, 42, 65, 72], [13, 31, 52, 79, 83], [6, 27, 47, 61, 90]]}, {"id": 16, "renkAdi": "Turuncu", "renkKodu": "#d45322", "satirlar": [[7, 26, 46, 63, 72], [15, 34, 56, 76, 89], [5, 22, 48, 62, 86]]}, {"id": 17, "renkAdi": "Mavi", "renkKodu": "#167ec9", "satirlar": [[7, 23, 44, 61, 73], [16, 37, 54, 79, 83], [9, 24, 46, 67, 90]]}, {"id": 18, "renkAdi": "Sarı", "renkKodu": "#e6df15", "satirlar": [[8, 27, 48, 66, 77], [16, 36, 57, 78, 88], [3, 28, 47, 68, 87]]}, {"id": 19, "renkAdi": "Koyu Pembe", "renkKodu": "#c63689", "satirlar": [[8, 10, 36, 50, 71], [15, 26, 40, 60, 83], [2, 21, 39, 56, 74]]}, {"id": 20, "renkAdi": "Lila", "renkKodu": "#9d84bd", "satirlar": [[4, 25, 41, 62, 75], [11, 33, 52, 77, 82], [8, 28, 47, 67, 89]]}]};
-    const FALLBACK_KONUSMALAR = {"ozelNumaralar": {"1": "Bir numara! Açılış geldi, haydi rastgele!", "13": "On üç! Uğurlu mu uğursuz mu göreceğiz!", "34": "Otuz dört! İstanbul geliyor!", "41": "Kırk bir! Kocaeli geliyor! Kırk bir kere maşallah!", "55": "Elli beş! Samsun!", "61": "Altmış bir! Trabzon geliyor!", "66": "Altmış altı! Baş aşağı doksan dokuz!", "81": "Seksen bir! Düzce!", "90": "Doksan! Torbanın dibi, son durak!"}, "girisCumleleri": ["Geliyor... Hazır mısınız?", "Bakalım torbadan ne çıkacak?", "Dikkatler kartlarda, geliyor!", "Elini torbaya daldırdık, işte numara!"], "asamaKonusmalari": {"0": ["Henüz birinci çinko sesi yok, kartlara iyi bakın!", "Taşlar akıyor, ilk çinko kimden gelecek bakalım?", "Gözler satırlarda, birinci çinko yakındır!"], "1": ["Birinci çinko tamam! Şimdi sıra ikinci çinkoda!", "İkinci çinko yok mu, numara mı kaçırdınız yoksa?", "Gözler ikinci çinkoda, iki satırı kim tamamlayacak?"], "2": ["İkinci çinko da gitti! Artık büyük ödül tombala zamanı!", "Tek taş bekleyenler nefesini tuttu, tombala kimde?", "Heyecan dorukta, her an biri tombala diye bağırabilir!"]}, "sonTasKonusmalari": {"son15": "Son on beş taşa girdik! Kalpler hızlanıyor, dikkatler zirvede!", "son10": "Artık son on taş! Her numara kaderi değiştirebilir!"}, "kutlamalar": {"cinko1": "Tebrikler! Birinci çinko geldi! Şimdi gözler ikinci çinkoda!", "cinko2": "Harika! İkinci çinko da tamam! Artık büyük heyecan, sıra tombalada!", "tombala": "Ve TOMBALA! Muhteşem bir oyun oldu, kazananı gönülden tebrik ediyoruz!"}, "kacirilanUyari": "Sanki aktif kartlardan birinde bir şeyler tamamlandı, kartlara bir daha iyi bakın!"};
+    const FALLBACK_KONUSMALAR = {"ozelNumaralar": {"1": "Bir numara! Açılış geldi, haydi rastgele!", "13": "On üç! Uğurlu mu uğursuz mu göreceğiz!", "34": "Otuz dört! İstanbul geliyor!", "41": "Kırk bir! Kocaelispor, Körfez!", "55": "Elli beş! Samsun!", "61": "Altmış bir! Trabzon geliyor!", "66": "Altmış altı! Baş aşağı doksan dokuz!", "81": "Seksen bir! Düzce!", "90": "Doksan! Torbanın dibi, son durak!"}, "girisCumleleri": ["Geliyor... Hazır mısınız?", "Bakalım torbadan ne çıkacak?", "Dikkatler kartlarda, geliyor!", "Elini torbaya daldırdık, işte numara!"], "asamaKonusmalari": {"0": ["Henüz birinci çinko sesi yok, kartlara iyi bakın!", "Taşlar akıyor, ilk çinko kimden gelecek bakalım?", "Gözler satırlarda, birinci çinko yakındır!"], "1": ["Birinci çinko tamam! Şimdi sıra ikinci çinkoda!", "İkinci çinko yok mu, numara mı kaçırdınız yoksa?", "Gözler ikinci çinkoda, iki satırı kim tamamlayacak?"], "2": ["İkinci çinko da gitti! Artık büyük ödül tombala zamanı!", "Tek taş bekleyenler nefesini tuttu, tombala kimde?", "Heyecan dorukta, her an biri tombala diye bağırabilir!"]}, "sonTasKonusmalari": {"son15": "Son on beş taşa girdik! Kalpler hızlanıyor, dikkatler zirvede!", "son10": "Artık son on taş! Her numara kaderi değiştirebilir!"}, "kutlamalar": {"cinko1": "Tebrikler! Birinci çinko geldi! Şimdi gözler ikinci çinkoda!", "cinko2": "Harika! İkinci çinko da tamam! Artık büyük heyecan, sıra tombalada!", "tombala": "Ve TOMBALA! Muhteşem bir oyun oldu, kazananı gönülden tebrik ediyoruz!"}, "kacirilanUyari": "Sanki aktif kartlardan birinde bir şeyler tamamlandı, kartlara bir daha iyi bakın!"};
 
     let KARTLAR_DB = FALLBACK_KARTLAR.kartlar;
     let KONUSMALAR_DB = FALLBACK_KONUSMALAR;
@@ -985,8 +1105,10 @@
 
     // Settings State
     let settings = {
+      geminiApiKey: '',
       hostVoiceEnabled: true,
       character: 'kerem',
+      browserVoiceURI: '',
       chatterFreq: 'normal',
       darkTheme: false,
       showSubtitles: true,
@@ -995,15 +1117,58 @@
     };
 
     const CHARACTER_PROFILES = {
-      kerem:  { pitch: 1.02, rate: 1.04, gender: 'male',   geminiVoice: 'Puck' },
-      selim:  { pitch: 0.86, rate: 0.96, gender: 'male',   geminiVoice: 'Charon' },
-      burak:  { pitch: 1.12, rate: 1.10, gender: 'male',   geminiVoice: 'Fenrir' },
-      elif:   { pitch: 1.18, rate: 1.05, gender: 'female', geminiVoice: 'Aoede' },
-      defne:  { pitch: 1.08, rate: 0.98, gender: 'female', geminiVoice: 'Kore' },
-      zeynep: { pitch: 1.24, rate: 1.08, gender: 'female', geminiVoice: 'Leda' }
+      kerem:  {
+        pitch: 1.04, rate: 1.05, gender: 'male',
+        geminiVoice: 'Puck',
+        stylePrompt: 'Enerjik, samimi ve gülümseyen genç bir erkek Türkçe tombala sunucusu gibi doğal tonlamayla oku'
+      },
+      selim:  {
+        pitch: 0.82, rate: 0.94, gender: 'male',
+        geminiVoice: 'Charon',
+        stylePrompt: 'Tok sesli, ağırbaşlı ve karizmatik klasik bir erkek radyo sunucusu gibi oku'
+      },
+      burak:  {
+        pitch: 1.12, rate: 1.12, gender: 'male',
+        geminiVoice: 'Fenrir',
+        stylePrompt: 'Coşkulu, heyecanlı ve tempolu bir maç spikeri gibi canlı oku'
+      },
+      elif:   {
+        pitch: 1.18, rate: 1.04, gender: 'female',
+        geminiVoice: 'Aoede',
+        stylePrompt: 'Neşeli, sıcak ve akıcı konuşan bir kadın sunucu gibi doğal oku'
+      },
+      defne:  {
+        pitch: 1.05, rate: 0.96, gender: 'female',
+        geminiVoice: 'Kore',
+        stylePrompt: 'Yumuşak, zarif ve güven veren bir kadın sunucu tonuyla oku'
+      },
+      zeynep: {
+        pitch: 1.25, rate: 1.10, gender: 'female',
+        geminiVoice: 'Leda',
+        stylePrompt: 'Çok canlı, dinamik ve eğlenceli genç bir kadın sunucu gibi oku'
+      }
     };
 
-    // Web Audio API Synthesizer (Stone Ticks, Heartbeat, Chimes)
+    // Audio Cache & Current Playback Handle (keyed by character + text)
+    const ttsMemoryCache = new Map();
+    let activeAudioSource = null;
+    let activeHtmlAudio = null;
+
+    function stopCurrentSpeech() {
+      if (activeAudioSource) {
+        try { activeAudioSource.stop(); } catch (e) {}
+        activeAudioSource = null;
+      }
+      if (activeHtmlAudio) {
+        try { activeHtmlAudio.pause(); activeHtmlAudio.currentTime = 0; } catch (e) {}
+        activeHtmlAudio = null;
+      }
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    // Web Audio API Synthesizer
     let audioCtx = null;
     function getAudioCtx() {
       if (!audioCtx) {
@@ -1075,6 +1240,26 @@
       } catch (e) {}
     }
 
+    function playKocaeliCheer() {
+      try {
+        const ctx = getAudioCtx();
+        // Stadium horn chord (G4 - B4 - D5 - G5)
+        const chord = [392.0, 493.88, 587.33, 783.99];
+        chord.forEach((freq) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(freq, ctx.currentTime);
+          gain.gain.setValueAtTime(0.08, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.75);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.78);
+        });
+      } catch (e) {}
+    }
+
     function playCelebrationFanfare() {
       try {
         const ctx = getAudioCtx();
@@ -1104,31 +1289,90 @@
       return (TENS[t] + ' ' + ONES[o]).trim();
     }
 
-    // Host Speech Engine (Optional Vercel /api/tts + Crisp Turkish Web Speech Fallback)
+    // Host Subtitle & Speech Engine
     let subtitleTimer = null;
-    function showSubtitle(text) {
+    function showSubtitle(text, isKocaeli = false) {
       if (!settings.showSubtitles || !text) return;
       const el = document.getElementById('subtitleBanner');
       el.textContent = text;
+      el.classList.toggle('kocaeli-banner', isKocaeli);
       el.classList.add('visible');
       clearTimeout(subtitleTimer);
-      subtitleTimer = setTimeout(() => el.classList.remove('visible'), 4200);
+      subtitleTimer = setTimeout(() => el.classList.remove('visible'), 4400);
     }
 
-    async function speakHost(text) {
+    async function callDirectGeminiTTS(text, profile, apiKey) {
+      const cacheKey = `${profile.geminiVoice}::${text}`;
+      if (ttsMemoryCache.has(cacheKey)) {
+        return ttsMemoryCache.get(cacheKey);
+      }
+
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: `${profile.stylePrompt}: ${text}` }] }],
+          generationConfig: {
+            responseModalities: ['AUDIO'],
+            speechConfig: {
+              voiceConfig: {
+                prebuiltVoiceConfig: { voiceName: profile.geminiVoice }
+              }
+            }
+          }
+        })
+      });
+
+      if (!response.ok) {
+        const errBody = await response.text();
+        throw new Error(errBody || `HTTP ${response.status}`);
+      }
+
+      const data = await response.json();
+      const part = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData;
+      if (!part?.data) {
+        throw new Error('Ses verisi alınamadı.');
+      }
+
+      const payload = {
+        audioBase64: part.data,
+        mimeType: part.mimeType || 'audio/pcm;rate=24000'
+      };
+      ttsMemoryCache.set(cacheKey, payload);
+      return payload;
+    }
+
+    async function speakHost(text, isKocaeli = false) {
       if (!text) return;
-      showSubtitle(text);
+      showSubtitle(text, isKocaeli);
       if (!settings.hostVoiceEnabled) return;
 
+      stopCurrentSpeech();
       const profile = CHARACTER_PROFILES[settings.character] || CHARACTER_PROFILES.kerem;
 
-      // Try /api/tts when hosted on Vercel with GEMINI_API_KEY
+      // 1. Direct Client-Side Gemini TTS when API Key is pasted
+      if (settings.geminiApiKey && settings.geminiApiKey.trim().length > 10) {
+        try {
+          const payload = await callDirectGeminiTTS(text, profile, settings.geminiApiKey.trim());
+          playPcmOrAudioBase64(payload.audioBase64, payload.mimeType);
+          return;
+        } catch (err) {
+          console.warn('Gemini TTS hatası, yedek sese geçiliyor:', err);
+        }
+      }
+
+      // 2. Vercel /api/tts fallback if deployed with env var
       if (window.location.protocol.startsWith('http')) {
         try {
           const res = await fetch('/api/tts', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ text, voiceName: profile.geminiVoice })
+            body: JSON.stringify({
+              text,
+              voiceName: profile.geminiVoice,
+              stylePrompt: profile.stylePrompt
+            })
           });
           if (res.ok) {
             const data = await res.json();
@@ -1137,30 +1381,37 @@
               return;
             }
           }
-        } catch (e) {
-          // Silently fall back to Web Speech API
-        }
+        } catch (e) {}
       }
 
-      // Natural Web Speech Fallback
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = 'tr-TR';
-        utter.pitch = profile.pitch;
-        utter.rate = profile.rate;
+      // 3. Browser Web Speech API Fallback
+      speakWithBrowserTTS(text, profile);
+    }
 
-        const voices = window.speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().includes('tr'));
-        if (voices.length > 0) {
-          const preferred = voices.find(v =>
+    function speakWithBrowserTTS(text, profile) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'tr-TR';
+      utter.pitch = profile.pitch;
+      utter.rate = profile.rate;
+
+      const allVoices = window.speechSynthesis.getVoices();
+      if (settings.browserVoiceURI) {
+        const chosen = allVoices.find(v => v.voiceURI === settings.browserVoiceURI);
+        if (chosen) utter.voice = chosen;
+      } else {
+        const trVoices = allVoices.filter(v => v.lang.toLowerCase().includes('tr'));
+        if (trVoices.length > 0) {
+          const preferred = trVoices.find(v =>
             profile.gender === 'female'
               ? /yelda|emel|filiz|seda|female|kadın/i.test(v.name)
               : /tolga|mehmet|cem|male|erkek/i.test(v.name)
           );
-          utter.voice = preferred || voices[0];
+          utter.voice = preferred || trVoices[0];
         }
-        window.speechSynthesis.speak(utter);
       }
+      window.speechSynthesis.speak(utter);
     }
 
     function playPcmOrAudioBase64(base64, mimeType) {
@@ -1178,13 +1429,36 @@
         const src = ctx.createBufferSource();
         src.buffer = buffer;
         src.connect(ctx.destination);
+        activeAudioSource = src;
         src.start();
       } else {
         const blob = new Blob([bytes], { type: mimeType || 'audio/mp3' });
         const url = URL.createObjectURL(blob);
         const audio = new Audio(url);
+        activeHtmlAudio = audio;
         audio.play();
       }
+    }
+
+    function populateBrowserVoices() {
+      const sel = document.getElementById('browserVoiceSelect');
+      if (!sel || !('speechSynthesis' in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      const trVoices = voices.filter(v => v.lang.toLowerCase().includes('tr'));
+      const listToUse = trVoices.length > 0 ? trVoices : voices.slice(0, 15);
+
+      sel.innerHTML = '<option value="">Otomatik Türkçe Ses</option>';
+      listToUse.forEach(v => {
+        const opt = document.createElement('option');
+        opt.value = v.voiceURI;
+        opt.textContent = `${v.name} (${v.lang})`;
+        sel.appendChild(opt);
+      });
+      if (settings.browserVoiceURI) sel.value = settings.browserVoiceURI;
+    }
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = populateBrowserVoices;
     }
 
     // Cryptographic Random Helper
@@ -1199,11 +1473,12 @@
       return arr[cryptoRandInt(arr.length)];
     }
 
-    // Initialize Board & Load External JSON if available
+    // Initialize Board & Load External JSON
     async function initApp() {
       loadSavedState();
       buildGrid();
       updateUI();
+      populateBrowserVoices();
 
       try {
         const [kRes, cRes] = await Promise.all([
@@ -1217,15 +1492,14 @@
         if (cRes.ok) {
           const cJson = await cRes.json();
           KONUSMALAR_DB = cJson;
-          if (!localStorage.getItem('tombala_settings_v2')) {
+          if (!localStorage.getItem('tombala_settings_v3')) {
             settings.specialNumbers = { ...cJson.ozelNumaralar };
           }
         }
-      } catch (e) {
-        // Offline file:// mode uses embedded fallback data seamlessly
-      }
+      } catch (e) {}
 
       syncSettingsForm();
+      updateApiKeyIndicator();
       renderCardSelector();
       populateVerifySelect();
     }
@@ -1235,7 +1509,8 @@
       grid.innerHTML = '';
       for (let i = 1; i <= 90; i++) {
         const cell = document.createElement('div');
-        cell.className = 'num-cell' + (drawnNumbers.includes(i) ? ' drawn' : '');
+        const isDrawn = drawnNumbers.includes(i);
+        cell.className = 'num-cell' + (isDrawn ? ' drawn' : '') + (isDrawn && i === 41 ? ' kocaeli-cell' : '');
         cell.id = 'cell-' + i;
         cell.textContent = i;
         grid.appendChild(cell);
@@ -1251,7 +1526,7 @@
       return rem;
     }
 
-    // Main Draw Animation (2s normal, 3s last 15 with heartbeat, 5s last 10 with 4 twist combos)
+    // Main Draw Animation
     function triggerDraw() {
       if (isDrawing) return;
       hideCelebration();
@@ -1268,7 +1543,6 @@
       const targetNumber = remaining[cryptoRandInt(remaining.length)];
       const remCount = remaining.length;
 
-      // Determine tension level & duration
       let totalDuration = 2000;
       let tensionLevel = 0; // 0: normal, 1: last 15 (3s), 2: last 10 (5s)
       if (remCount <= 10) {
@@ -1282,17 +1556,15 @@
       const overlay = document.getElementById('stoneOverlay');
       const stoneEl = document.getElementById('bigStone');
       overlay.classList.add('visible');
-      stoneEl.classList.remove('landed');
+      stoneEl.classList.remove('landed', 'kocaeli-stone');
       stoneEl.classList.add('rolling');
 
-      // Heartbeat loop for last 15 / last 10
       let heartbeatTimer = null;
       if (tensionLevel >= 1) {
         playHeartbeat(tensionLevel === 2);
         heartbeatTimer = setInterval(() => playHeartbeat(tensionLevel === 2), tensionLevel === 2 ? 560 : 850);
       }
 
-      // Pre-build animation keyframes over remaining numbers only
       const rivals = remaining.filter(n => n !== targetNumber);
       const comboType = tensionLevel === 2 && rivals.length >= 1 ? cryptoRandInt(4) : -1;
 
@@ -1310,39 +1582,33 @@
             let interval = 70;
 
             if (tensionLevel === 2 && rivals.length >= 1) {
-              // Last 10 stones: 5s total, final 2s (progress > 0.6) has 4 distinct twist combinations
               if (progress < 0.6) {
                 displayNum = remaining[cryptoRandInt(remaining.length)];
                 interval = 65 + progress * 120;
               } else {
-                const subP = (progress - 0.6) / 0.4; // 0 -> 1 over last 2 seconds
+                const subP = (progress - 0.6) / 0.4;
                 const rival1 = rivals[0];
                 const rival2 = rivals[1 % rivals.length];
 
                 if (comboType === 0) {
-                  // 1. Klasik Ters Köşe: Freezes on rival1, snaps to target at 0.86
                   displayNum = subP < 0.86 ? rival1 : targetNumber;
                   interval = subP < 0.86 ? 380 : 120;
                 } else if (comboType === 1) {
-                  // 2. İkili Düello: Ping-pongs between rival1 and target
                   const toggle = Math.floor(subP * 6) % 2 === 0;
                   displayNum = toggle ? rival1 : targetNumber;
                   interval = 280;
                 } else if (comboType === 2) {
-                  // 3. Çift Ters Köşe: rival1 -> rival2 -> target at the final beat
                   if (subP < 0.45) displayNum = rival1;
                   else if (subP < 0.88) displayNum = rival2;
                   else displayNum = targetNumber;
                   interval = 340;
                 } else {
-                  // 4. Yavaş Sürünme: Creeps through remaining stones slowly
                   const idx = Math.floor(subP * Math.min(remaining.length, 4)) % remaining.length;
                   displayNum = idx === Math.min(remaining.length, 4) - 1 ? targetNumber : remaining[idx];
                   interval = 440;
                 }
               }
             } else {
-              // Normal (2s) or Last 15 (3s) smooth deceleration across remaining numbers
               if (remaining.length === 1) {
                 displayNum = targetNumber;
               } else {
@@ -1369,15 +1635,24 @@
           stoneEl.textContent = targetNumber;
           stoneEl.classList.remove('rolling');
           stoneEl.classList.add('landed');
-          playLandingChime();
+
+          if (targetNumber === 41) {
+            stoneEl.classList.add('kocaeli-stone');
+            playKocaeliCheer();
+            // Green & Black Kocaelispor Confetti
+            launchConfetti(175, ['#00843d', '#00a651', '#16c65f', '#0a0a0a', '#18181b']);
+          } else {
+            playLandingChime();
+          }
 
           finalizeDrawnNumber(targetNumber);
 
           setTimeout(() => {
             overlay.classList.remove('visible');
+            stoneEl.classList.remove('kocaeli-stone');
             isDrawing = false;
             document.getElementById('drawBtn').disabled = false;
-          }, 1350);
+          }, targetNumber === 41 ? 1900 : 1350);
         }
       }
 
@@ -1389,10 +1664,10 @@
       saveGameState();
       updateUI(num);
 
-      // Build Host Commentary
       const remAfter = 90 - drawnNumbers.length;
       const specialLine = settings.specialNumbers[String(num)];
       const numSpoken = numberToTurkish(num);
+      const isKocaeli = num === 41;
 
       let lineToSpeak = '';
       if (specialLine) {
@@ -1417,7 +1692,6 @@
         }
       }
 
-      // Optional Missed Claim Hint on Active Cards
       if (settings.missedHint && activeCardIds.size > 0 && gameStage < 3) {
         if (missedAlertCooldown > 0) {
           missedAlertCooldown--;
@@ -1427,27 +1701,26 @@
         }
       }
 
-      speakHost(lineToSpeak);
+      speakHost(lineToSpeak, isKocaeli);
     }
 
     function updateUI(latestNum = null) {
-      // Update Grid
       for (let i = 1; i <= 90; i++) {
         const cell = document.getElementById('cell-' + i);
         if (!cell) continue;
         if (drawnNumbers.includes(i)) {
           cell.classList.add('drawn');
+          if (i === 41) cell.classList.add('kocaeli-cell');
           if (i === latestNum) {
             cell.classList.remove('just-drawn');
             void cell.offsetWidth;
             cell.classList.add('just-drawn');
           }
         } else {
-          cell.classList.remove('drawn', 'just-drawn');
+          cell.classList.remove('drawn', 'just-drawn', 'kocaeli-cell');
         }
       }
 
-      // Counters & Tension Glow
       const drawnCount = drawnNumbers.length;
       const remCount = 90 - drawnCount;
       document.getElementById('counterText').textContent = `${drawnCount} / ${remCount}`;
@@ -1461,7 +1734,6 @@
         tensionEl.className = '';
       }
 
-      // Stage Pill
       const stageBadge = document.getElementById('stageBadge');
       if (gameStage === 0) stageBadge.textContent = 'Hedef: 1. Çinko';
       else if (gameStage === 1) stageBadge.textContent = 'Hedef: 2. Çinko';
@@ -1475,18 +1747,17 @@
         stageBadge.classList.remove('tension');
       }
 
-      // Last 3 Drawn Stones (Crisp, large, no blur)
+      // Last 3 Drawn Stones (41 stays Green & Black!)
       const recentContainer = document.getElementById('recentStones');
       recentContainer.innerHTML = '';
       const lastThree = drawnNumbers.slice(-3).reverse();
       lastThree.forEach((n, idx) => {
         const stone = document.createElement('div');
-        stone.className = 'mini-stone' + (idx === 0 ? ' latest' : '');
+        stone.className = 'mini-stone' + (idx === 0 ? ' latest' : '') + (n === 41 ? ' kocaeli-stone' : '');
         stone.textContent = n;
         recentContainer.appendChild(stone);
       });
 
-      // Active cards badge
       document.getElementById('activeCardsBadge').textContent = `${activeCardIds.size} Aktif`;
     }
 
@@ -1509,7 +1780,7 @@
     }
 
     function hasUnclaimedMilestone() {
-      const requiredRows = gameStage + 1; // 1 for 1.Çinko, 2 for 2.Çinko, 3 for Tombala
+      const requiredRows = gameStage + 1;
       for (const id of activeCardIds) {
         const card = KARTLAR_DB.find(c => c.id === id);
         if (card) {
@@ -1619,7 +1890,6 @@
       const evalRes = evaluateCard(card);
       const drawnSet = new Set(drawnNumbers);
 
-      // Build 3x9 physical grid HTML
       let gridHtml = '';
       evalRes.rowResults.forEach(r => {
         const colMap = new Array(9).fill(null);
@@ -1645,8 +1915,7 @@
         </div>
       `;
 
-      // Evaluate against current gameStage
-      const targetStage = Math.min(gameStage + 1, 3); // 1, 2, or 3
+      const targetStage = Math.min(gameStage + 1, 3);
       const stageNames = { 1: '1. Çinko', 2: '2. Çinko', 3: 'TOMBALA' };
       const isValid = evalRes.completedRows >= targetStage;
       const playerLabel = cardPlayers[card.id] ? ` (${cardPlayers[card.id]})` : '';
@@ -1690,7 +1959,6 @@
         alert('Önce "Oyundaki Kartları Seç" sekmesinden aktif kartları işaretleyin.');
         return;
       }
-      const targetStage = Math.min(gameStage + 1, 3);
       let bestCardId = null;
       let maxRows = -1;
 
@@ -1711,7 +1979,7 @@
       }
     }
 
-    // Celebrations & Confetti
+    // Celebrations & Confetti (Supports custom color palettes such as Kocaelispor Green & Black!)
     function celebrateStage(stageNum, cardId = null) {
       gameStage = Math.max(gameStage, stageNum);
       saveGameState();
@@ -1739,21 +2007,21 @@
       document.getElementById('celebrationOverlay').classList.remove('visible');
     }
 
-    function launchConfetti(count = 130) {
+    function launchConfetti(count = 130, customColors = null) {
       const canvas = document.getElementById('confettiCanvas');
       const ctx = canvas.getContext('2d');
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
 
-      const colors = ['#e61919', '#f59e0b', '#10b981', '#3b82f6', '#ec4899', '#8b5cf6'];
+      const colors = customColors || ['#e61919', '#f59e0b', '#10b981', '#3b82f6', '#ec4899', '#8b5cf6'];
       const pieces = Array.from({ length: count }, () => ({
         x: Math.random() * canvas.width,
         y: -20 - Math.random() * canvas.height * 0.4,
-        w: 8 + Math.random() * 8,
-        h: 12 + Math.random() * 10,
+        w: 9 + Math.random() * 9,
+        h: 13 + Math.random() * 11,
         color: colors[Math.floor(Math.random() * colors.length)],
-        vx: -2.5 + Math.random() * 5,
-        vy: 3 + Math.random() * 5,
+        vx: -2.8 + Math.random() * 5.6,
+        vy: 3.2 + Math.random() * 5.2,
         rot: Math.random() * 360,
         vrot: -6 + Math.random() * 12
       }));
@@ -1773,20 +2041,100 @@
           ctx.restore();
         });
         frames++;
-        if (frames < 190) requestAnimationFrame(animate);
+        if (frames < 195) requestAnimationFrame(animate);
         else ctx.clearRect(0, 0, canvas.width, canvas.height);
       }
       requestAnimationFrame(animate);
     }
 
-    // Controls & Settings
+    // API Key & Settings Management
+    function openSettingsModal(tab = 'api') {
+      syncSettingsForm();
+      switchSettingsTab(tab);
+      document.getElementById('settingsModal').classList.add('open');
+    }
+
+    function switchSettingsTab(tab) {
+      document.getElementById('tabSettingsApi').classList.toggle('active', tab === 'api');
+      document.getElementById('tabSettingsGeneral').classList.toggle('active', tab === 'general');
+      document.getElementById('panelSettingsApi').style.display = tab === 'api' ? 'flex' : 'none';
+      document.getElementById('panelSettingsGeneral').style.display = tab === 'general' ? 'flex' : 'none';
+    }
+
+    function toggleApiKeyVisibility() {
+      const inp = document.getElementById('geminiApiKeyInput');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+
+    function updateApiKeyIndicator(customMessage = null, statusType = null) {
+      const box = document.getElementById('apiStatusBox');
+      const quickBtn = document.getElementById('apiKeyQuickBtn');
+      const hasKey = settings.geminiApiKey && settings.geminiApiKey.trim().length > 10;
+
+      if (quickBtn) {
+        quickBtn.classList.toggle('api-active', hasKey);
+        quickBtn.title = hasKey
+          ? 'Gemini AI Doğal Ses Aktif (Anahtarı düzenlemek için tıklayın)'
+          : 'Gemini API Anahtarı Girilmedi (Aktifleştirmek için tıklayın)';
+      }
+
+      if (!box) return;
+      if (customMessage && statusType) {
+        box.className = 'api-status-box ' + statusType;
+        box.textContent = customMessage;
+        return;
+      }
+
+      if (hasKey) {
+        box.className = 'api-status-box ok';
+        box.textContent = '✅ Gemini API Anahtarı Aktif! Menüden seçtiğiniz 6 farklı doğal sunucu karakteri (Kerem, Selim, Burak, Elif, Defne, Zeynep) gerçek AI sesiyle çalışıyor.';
+      } else {
+        box.className = 'api-status-box warn';
+        box.textContent = '⚠️ Gemini API Anahtarı girilmedi. Şu an tarayıcınızın standart sesi kullanılıyor; 6 farklı doğal sunucu sesini aktifleştirmek için aşağıya API anahtarınızı yapıştırın.';
+      }
+    }
+
+    async function saveAndActivateApiKey() {
+      const rawKey = document.getElementById('geminiApiKeyInput').value.trim();
+      if (!rawKey) {
+        updateApiKeyIndicator('❌ Lütfen geçerli bir Gemini API anahtarı yapıştırın.', 'err');
+        return;
+      }
+
+      settings.geminiApiKey = rawKey;
+      saveSettings();
+      updateApiKeyIndicator('⏳ API anahtarı doğrulanıyor ve seçili sunucu sesi test ediliyor...', 'warn');
+
+      const profile = CHARACTER_PROFILES[settings.character] || CHARACTER_PROFILES.kerem;
+      try {
+        const testText = 'Harika! Gemini yapay zeka sunucu sesi başarıyla aktifleştirildi. Kırk bir, Kocaelispor, Körfez!';
+        const payload = await callDirectGeminiTTS(testText, profile, rawKey);
+        updateApiKeyIndicator('✅ API Anahtarı Doğrulandı ve Aktifleştirildi! Artık seçtiğiniz tüm ses karakterleri gerçek AI sesiyle çalışıyor.', 'ok');
+        showSubtitle(testText, false);
+        if (settings.hostVoiceEnabled) {
+          stopCurrentSpeech();
+          playPcmOrAudioBase64(payload.audioBase64, payload.mimeType);
+        }
+      } catch (err) {
+        updateApiKeyIndicator('❌ API Anahtarı hatası: ' + (err.message || 'Bağlantı kurulamadı. Anahtarı kontrol edin.'), 'err');
+      }
+    }
+
+    function clearApiKey() {
+      settings.geminiApiKey = '';
+      document.getElementById('geminiApiKeyInput').value = '';
+      ttsMemoryCache.clear();
+      saveSettings();
+      updateApiKeyIndicator();
+    }
+
     function toggleHostVoice() {
       settings.hostVoiceEnabled = !settings.hostVoiceEnabled;
       const btn = document.getElementById('voiceToggleBtn');
       btn.textContent = settings.hostVoiceEnabled ? '🎙️' : '🔇';
       btn.classList.toggle('muted', !settings.hostVoiceEnabled);
-      if (!settings.hostVoiceEnabled && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
+      if (!settings.hostVoiceEnabled) {
+        stopCurrentSpeech();
       }
       saveSettings();
     }
@@ -1817,11 +2165,6 @@
       }
     }
 
-    function openSettingsModal() {
-      syncSettingsForm();
-      document.getElementById('settingsModal').classList.add('open');
-    }
-
     function closeModal(id) {
       document.getElementById(id).classList.remove('open');
     }
@@ -1831,11 +2174,15 @@
     }
 
     function syncSettingsForm() {
+      document.getElementById('geminiApiKeyInput').value = settings.geminiApiKey || '';
       document.getElementById('voiceCharacterSelect').value = settings.character;
       document.getElementById('chatterFreqSelect').value = settings.chatterFreq;
       document.getElementById('darkThemeToggle').checked = settings.darkTheme;
       document.getElementById('subtitleToggle').checked = settings.showSubtitles;
       document.getElementById('missedHintToggle').checked = settings.missedHint;
+      if (settings.browserVoiceURI) {
+        document.getElementById('browserVoiceSelect').value = settings.browserVoiceURI;
+      }
 
       const lines = Object.entries(settings.specialNumbers)
         .map(([k, v]) => `${k}=${v}`)
@@ -1846,10 +2193,12 @@
       btn.textContent = settings.hostVoiceEnabled ? '🎙️' : '🔇';
       btn.classList.toggle('muted', !settings.hostVoiceEnabled);
       document.body.classList.toggle('dark-theme', settings.darkTheme);
+      updateApiKeyIndicator();
     }
 
     function saveSettings() {
       settings.character = document.getElementById('voiceCharacterSelect').value;
+      settings.browserVoiceURI = document.getElementById('browserVoiceSelect').value;
       settings.chatterFreq = document.getElementById('chatterFreqSelect').value;
       settings.showSubtitles = document.getElementById('subtitleToggle').checked;
       settings.missedHint = document.getElementById('missedHintToggle').checked;
@@ -1865,19 +2214,25 @@
         }
       });
       settings.specialNumbers = parsedSpecials;
-      localStorage.setItem('tombala_settings_v2', JSON.stringify(settings));
+      localStorage.setItem('tombala_settings_v3', JSON.stringify(settings));
+      updateApiKeyIndicator();
     }
 
     function testHostVoice() {
       saveSettings();
+      const charLabels = {
+        kerem: 'Kerem', selim: 'Selim', burak: 'Burak',
+        elif: 'Elif', defne: 'Defne', zeynep: 'Zeynep'
+      };
+      const name = charLabels[settings.character] || 'Sunucu';
       const wasMuted = !settings.hostVoiceEnabled;
       if (wasMuted) settings.hostVoiceEnabled = true;
-      speakHost('Merhaba! Kırk bir, Kocaeli geliyor! Tombala heyecanı başlıyor, hazır mısınız?');
+      speakHost(`Merhaba, ben ${name}! Kırk bir, Kocaelispor, Körfez! Tombala heyecanı başlıyor, hazır mısınız?`, false);
       if (wasMuted) settings.hostVoiceEnabled = false;
     }
 
     function saveGameState() {
-      localStorage.setItem('tombala_game_v2', JSON.stringify({
+      localStorage.setItem('tombala_game_v3', JSON.stringify({
         drawnNumbers,
         gameStage,
         activeCardIds: Array.from(activeCardIds),
@@ -1887,9 +2242,15 @@
 
     function loadSavedState() {
       try {
-        const s = JSON.parse(localStorage.getItem('tombala_settings_v2'));
-        if (s) settings = { ...settings, ...s };
-        const g = JSON.parse(localStorage.getItem('tombala_game_v2'));
+        const s = JSON.parse(localStorage.getItem('tombala_settings_v3') || localStorage.getItem('tombala_settings_v2'));
+        if (s) {
+          settings = { ...settings, ...s };
+          // Upgrade old 41 phrase automatically if user had v2 cached
+          if (settings.specialNumbers && settings.specialNumbers['41'] === 'Kırk bir! Kocaeli geliyor! Kırk bir kere maşallah!') {
+            settings.specialNumbers['41'] = 'Kırk bir! Kocaelispor, Körfez!';
+          }
+        }
+        const g = JSON.parse(localStorage.getItem('tombala_game_v3') || localStorage.getItem('tombala_game_v2'));
         if (g) {
           drawnNumbers = g.drawnNumbers || [];
           gameStage = g.gameStage || 0;

@@ -1,14 +1,15 @@
-// Firebase Console > Project Settings > Your apps > Web app bölümündeki bilgileri buraya yapıştırın.
-// Bu bilgiler tarayıcı tarafı için standarttır; veri ve moderatör güvenliği `database.rules.json` kuralları ile sağlanır.
+// Firebase Console > Project Settings > Your apps > Web app bilgileri (tombala-95c14)
+// Veri ve moderatör güvenliği `database.rules.json` kuralları ile sağlanır.
 
 window.TOMBALA_FIREBASE_CONFIG = {
-  apiKey: "BURAYA_API_KEY",
-  authDomain: "BURAYA_PROJE_ID.firebaseapp.com",
-  databaseURL: "https://BURAYA_PROJE_ID-default-rtdb.europe-west1.firebasedatabase.app",
-  projectId: "BURAYA_PROJE_ID",
-  storageBucket: "BURAYA_PROJE_ID.firebasestorage.app",
-  messagingSenderId: "BURAYA_SENDER_ID",
-  appId: "BURAYA_APP_ID"
+  apiKey: "AIzaSyCexNzG5NfFF0O8cSYsmErCpHq8Lqi1BOg",
+  authDomain: "tombala-95c14.firebaseapp.com",
+  databaseURL: "https://tombala-95c14-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "tombala-95c14",
+  storageBucket: "tombala-95c14.firebasestorage.app",
+  messagingSenderId: "959186642417",
+  appId: "1:959186642417:web:dc1cfd6bb63cf0286f1050",
+  measurementId: "G-Y1CYK2HMS1"
 };
 
 window.isTombalaFirebaseConfigured = function () {

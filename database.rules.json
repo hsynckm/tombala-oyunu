@@ -1,0 +1,27 @@
+{
+  "rules": {
+    "tombala": {
+      ".read": "auth != null",
+      "meta": {
+        ".write": "auth != null && auth.token.email === 'hsynckm@gmail.com' && auth.token.email_verified === true"
+      },
+      "drawnNumbers": {
+        ".write": "auth != null && auth.token.email === 'hsynckm@gmail.com' && auth.token.email_verified === true"
+      },
+      "cards": {
+        ".write": "auth != null && auth.token.email === 'hsynckm@gmail.com' && auth.token.email_verified === true",
+        "$cardId": {
+          ".write": "auth != null && root.child('tombala/meta/status').val() === 'waiting' && $cardId.matches(/^(1|2|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20)$/) && ((!data.exists() && newData.exists() && newData.child('ownerUid').val() === auth.uid && newData.child('source').val() === 'phone' && newData.child('setAside').val() === false && newData.child('ownerName').isString() && newData.child('ownerName').val().length >= 1 && newData.child('ownerName').val().length <= 30) || (data.exists() && data.child('ownerUid').val() === auth.uid && data.child('source').val() === 'phone' && !newData.exists()))"
+        }
+      },
+      "claims": {
+        ".write": "auth != null && auth.token.email === 'hsynckm@gmail.com' && auth.token.email_verified === true",
+        "$cardId": {
+          "$stage": {
+            ".write": "auth != null && root.child('tombala/meta/status').val() === 'playing' && $cardId.matches(/^(1|2|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20)$/) && $stage.matches(/^(1|2|3)$/) && !data.exists() && newData.exists() && root.child('tombala/cards').child($cardId).child('ownerUid').val() === auth.uid && newData.child('ownerUid').val() === auth.uid && newData.child('ownerName').isString() && newData.child('ownerName').val().length >= 1 && newData.child('ownerName').val().length <= 30"
+          }
+        }
+      }
+    }
+  }
+}
